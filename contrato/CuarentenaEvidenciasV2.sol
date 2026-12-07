@@ -67,6 +67,7 @@ contract CuarentenaEvidenciasV2 {
     mapping(uint256 => Activo) public activos;
     mapping(uint256 => Solicitud) public solicitudes;
     mapping(uint256 => uint256) public solicitudActualPorActivo;
+    mapping(uint256 => uint256[]) private _historialPorActivo;
 
     mapping(uint256 => string) public evidenciaPorSolicitud;
     mapping(uint256 => bytes32) public hashEvidenciaPorSolicitud;
@@ -281,6 +282,7 @@ contract CuarentenaEvidenciasV2 {
             estado: EstadoSolicitud.Pendiente
         });
         solicitudActualPorActivo[idActivo] = idSolicitud;
+        _historialPorActivo[idActivo].push(idSolicitud);
         evidenciaPorSolicitud[idSolicitud] = cidEvidencia;
         hashEvidenciaPorSolicitud[idSolicitud] = hashEvidencia;
         fianzaPorSolicitud[idSolicitud] = fianzaRequerida;
@@ -430,6 +432,11 @@ contract CuarentenaEvidenciasV2 {
             estadoSolicitud,
             estaEnCuarentena(idActivo)
         );
+    }
+
+    function obtenerHistorialActivo(uint256 idActivo) external view returns (uint256[] memory) {
+        if (bytes(activos[idActivo].nombre).length == 0) revert ActivoNoExiste();
+        return _historialPorActivo[idActivo];
     }
 
     // --- Funciones internas ---
