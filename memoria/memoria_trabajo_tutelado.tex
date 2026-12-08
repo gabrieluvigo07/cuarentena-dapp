@@ -1,0 +1,407 @@
+% Memoria del Trabajo Tutelado - Tecnologias de Registro Distribuido y Blockchain (BC)
+% MUNICS - UVigo / UDC
+
+\documentclass[11pt,a4paper]{article}
+
+% -----------------------------------------------------------------------------
+% DATOS DEL TRABAJO
+% -----------------------------------------------------------------------------
+\newcommand{\nombrePractica}{Trabajo Tutelado: Cuarentena colectiva con evidencias en IPFS}
+\newcommand{\nombreAsignatura}{Tecnologías de Registro Distribuido y Blockchain}
+\newcommand{\alumnos}{Gabriel Ngodji Entcheu y Xulio [Apellidos]}
+\newcommand{\cursoAcademico}{2026--2027}
+\newcommand{\fechaEntrega}{11 de diciembre de 2026}
+
+% -----------------------------------------------------------------------------
+% PAQUETES
+% -----------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{float}
+\renewcommand{\labelitemi}{\textbullet}
+\graphicspath{{figs/}}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2.5em}
+
+\definecolor{uvigoblue}{HTML}{0047A0}
+\definecolor{uvigoorange}{HTML}{ED6E00}
+\definecolor{codebackground}{HTML}{F8FAFC}
+\definecolor{codegray}{HTML}{667085}
+\definecolor{mastermagenta}{HTML}{B51A75}
+
+\titleformat{\section}
+  {\Large\bfseries\color{black}}
+  {\thesection.}{0.5em}{}
+\titleformat{\subsection}
+  {\large\bfseries\color{black}}
+  {\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{black}}
+  {\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.5ex plus 0.5ex minus 0.2ex}{1ex plus 0.2ex}
+\titlespacing*{\subsection}{0pt}{1.3ex plus 0.4ex minus 0.2ex}{0.8ex plus 0.2ex}
+\titlespacing*{\subsubsection}{0pt}{1ex plus 0.3ex minus 0.2ex}{0.5ex plus 0.2ex}
+
+\hypersetup{
+	colorlinks=true,
+	linkcolor=uvigoblue,
+	urlcolor=uvigoblue,
+	citecolor=uvigoblue,
+	pdftitle={\nombrePractica},
+	pdfauthor={\alumnos}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\nombreAsignatura}
+\rhead{\small Trabajo Tutelado}
+\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+
+% Codigo
+\lstset{
+	basicstyle=\ttfamily\footnotesize,
+	backgroundcolor=\color{codebackground},
+	frame=single,
+	rulecolor=\color{codegray},
+	breaklines=true,
+	columns=fullflexible,
+	keepspaces=true,
+	showstringspaces=false
+}
+
+% Texto en monoespaciado que admite guiones bajos
+\newcommand{\cod}[1]{\texttt{\detokenize{#1}}}
+
+\begin{document}
+
+	\thispagestyle{plain}
+
+	\noindent
+	\begin{minipage}[c]{0.52\textwidth}
+		\includegraphics[height=0.75cm]{uvigologo.pdf}
+	\end{minipage}%
+	\begin{minipage}[c]{0.48\textwidth}
+		\raggedleft
+		{\small\bfseries\textsf{}}
+	\end{minipage}
+
+	\vspace{0.15cm}
+	\hrule height 0.7pt
+	\vspace{0.45cm}
+
+	\begin{center}
+		{\small\bfseries\color{mastermagenta} MÁSTER INTERUNIVERSITARIO EN}\\[0.05cm]
+		{\large\bfseries\color{black} CIBERSEGURIDAD}\\[0.35cm]
+		{\LARGE\bfseries\nombrePractica}\\[0.15cm]
+		{\large\nombreAsignatura}\\[0.45cm]
+
+		\begin{tabular}{rl}
+			\textbf{Alumnos:} & \alumnos \\
+			\textbf{Curso académico:} & \cursoAcademico \\
+			\textbf{Fecha de entrega:} & \fechaEntrega
+		\end{tabular}
+
+		\vspace{0.4cm}
+		{\color{uvigoorange}\rule{0.6\textwidth}{1pt}}
+	\end{center}
+
+	\vspace{0.3cm}
+	\setcounter{tocdepth}{2}
+	\tableofcontents
+	\newpage
+
+	% -----------------------------------------------------------------------------
+	% 1. INTRODUCCION (Xulio)
+	% -----------------------------------------------------------------------------
+	\section{Introducción}
+
+	\subsection{Motivación}
+	% TODO (Xulio)
+
+	\subsection{Definición del escenario}
+	% TODO (Xulio)
+
+	\subsection{Objetivos}
+	% TODO (Xulio)
+
+	% -----------------------------------------------------------------------------
+	% 2. ESTUDIO DEL ESTADO DEL ARTE (Xulio)
+	% -----------------------------------------------------------------------------
+	\section{Estudio del estado del arte}
+
+	\subsection{Análisis de soluciones parecidas}
+	% TODO (Xulio)
+
+	\subsection{Comparativa con la solución propuesta}
+
+	\subsubsection{Funcionalidades}
+	% TODO (Xulio)
+
+	\subsubsection{Ciberseguridad}
+	% TODO (Xulio)
+
+	% -----------------------------------------------------------------------------
+	% 3. ANALISIS (Gabriel)
+	% -----------------------------------------------------------------------------
+	\section{Análisis}
+
+	El punto de partida es el contrato \cod{CuarentenaEvidencias} de la Práctica 2, donde un analista subía una evidencia a IPFS y pedía aislar un activo identificado solo por un número. Para convertirlo en un sistema completo se cubren las carencias que quedaron pendientes: llevar un inventario real de equipos, poder levantar una cuarentena antes de tiempo cuando el equipo ya está limpio, guardar el historial de incidentes de cada máquina y reforzar la seguridad del contrato.
+
+	\subsection{Actores}
+
+	En el sistema participan cinco perfiles:
+
+	\begin{itemize}[leftmargin=*]
+		\item \textbf{Propietario:} despliega el contrato con los tiempos y la fianza base, da de alta o desactiva equipos en el inventario, autoriza y revoca analistas, designa a los dos responsables y puede pausar el contrato en caso de emergencia. También recibe las fianzas de las solicitudes rechazadas.
+		\item \textbf{Analista:} sube la evidencia del incidente a IPFS, calcula su hash SHA-256 y solicita la cuarentena depositando la fianza que corresponda según la criticidad del equipo. Si el equipo se desinfecta antes de que termine el plazo, puede pedir el levantamiento anticipado adjuntando el informe de remediación en IPFS.
+		\item \textbf{Responsable del SOC} y \textbf{responsable del servicio:} revisan la evidencia descargándola desde IPFS, comprueban su integridad y votan si aprueban o rechazan la cuarentena. También aprueban el levantamiento anticipado cuando se aporta el informe de limpieza.
+		\item \textbf{Auditor (o agente del EDR):} consulta el estado de los equipos, su historial de solicitudes y las evidencias asociadas. No necesita permisos en el contrato porque todas las consultas son públicas.
+	\end{itemize}
+
+	\begin{center}
+		\small
+		\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}X}
+			\toprule
+			\textbf{Actor} & \textbf{Rol en el contrato} & \textbf{Qué puede hacer} \\
+			\midrule
+			Propietario & \cod{propietario} & Gestionar inventario y analistas, fijar responsables, pausar/reanudar y retirar fianzas penalizadas \\
+			Analista & \cod{analistasAutorizados[dir]} & Solicitar cuarentena, solicitar levantamiento y retirar fianzas devueltas \\
+			Responsable SOC & \cod{responsableSOC} & Votar solicitudes y aprobar levantamientos \\
+			Responsable servicio & \cod{responsableServicio} & Votar solicitudes y aprobar levantamientos \\
+			Auditor / EDR & Sin permisos especiales & Consultar equipos, historial, CIDs y hashes SHA-256 \\
+			\bottomrule
+		\end{tabularx}
+	\end{center}
+
+	\subsection{Requisitos}
+
+	\subsubsection*{Requisitos funcionales}
+
+	\begin{itemize}[leftmargin=*]
+		\item \textbf{Parámetros configurables en el despliegue:} el plazo de votación, la duración de la cuarentena y la fianza base se definen al desplegar el contrato (dentro de límites válidos) para poder usar tiempos cortos en pruebas y largos en producción.
+		\item \textbf{Inventario de equipos:} el propietario registra cada activo con su nombre, servicio y criticidad (\cod{Baja}, \cod{Media} o \cod{Alta}), y puede desactivarlo si no tiene una solicitud o cuarentena en curso.
+		\item \textbf{Gestión de permisos:} el propietario autoriza y revoca analistas y configura a los dos responsables. No se puede revocar a un responsable mientras siga asignado.
+		\item \textbf{Solicitud con evidencia y fianza variable:} solo un analista autorizado (que no sea responsable) puede solicitar cuarentena sobre un equipo activo, aportando el CID de IPFS, el hash SHA-256 del fichero y la fianza (\cod{FIANZA_BASE}, o el doble si el equipo es de criticidad \cod{Alta}).
+		\item \textbf{Doble aprobación, rechazo y caducidad:} hacen falta los dos votos a favor dentro del plazo para aprobar la cuarentena; un solo voto en contra la rechaza y pasa la fianza al propietario. Si vence el plazo sin resolverse, cualquiera puede marcarla como caducada y la fianza vuelve al analista.
+		\item \textbf{Levantamiento anticipado:} mientras una cuarentena sigue activa, un analista puede subir a IPFS un informe de remediación; con la confirmación del SOC y del responsable del servicio, la cuarentena termina al instante.
+		\item \textbf{Panel de equipos e historial:} el contrato ofrece lecturas directas del estado de cada equipo (\cod{estadoEquipo}) y de todas sus solicitudes pasadas (\cod{obtenerHistorialActivo}).
+		\item \textbf{Retirada de fianzas y pausa de emergencia:} las fianzas se cobran con \cod{retirar}. Si el propietario pausa el contrato, se bloquean nuevas operaciones pero \cod{retirar} y \cod{caducarSolicitud} siguen disponibles para no atrapar fondos.
+	\end{itemize}
+
+	\subsubsection*{Requisitos no funcionales}
+
+	\begin{itemize}[leftmargin=*]
+		\item \textbf{Separación de deberes:} los dos responsables deben ser cuentas distintas y ninguno puede solicitar cuarentenas sobre las que después tendría que votar.
+		\item \textbf{Integridad:} cada evidencia queda ligada tanto a su CID de IPFS como a su resumen SHA-256 (\cod{bytes32}).
+		\item \textbf{Seguridad del contrato:} protección frente a ataques de reentrada al retirar fondos, desbordamientos, textos demasiado largos y bloqueo de fianzas durante una pausa.
+		\item \textbf{Coste y tamaño:} los ficheros pesados se quedan en IPFS (fuera de la cadena) y el contrato compilado debe quedar por debajo del límite de 24\,576 bytes de la EVM.
+		\item \textbf{Trazabilidad:} todas las acciones relevantes emiten eventos para poder auditar el historial desde un explorador de bloques.
+	\end{itemize}
+
+	\subsection{Justificación del uso de Ethereum}
+
+	En la respuesta a incidentes hay dos intereses que chocan: el SOC quiere aislar rápido un equipo sospechoso y el responsable del servicio quiere evitar paradas por falsas alarmas. Si el registro se guarda en una base de datos interna, quien administra ese servidor puede modificar votos, fechas o evidencias a posteriori sin que un auditor pueda demostrarlo.
+
+	Usar \textbf{Ethereum} resuelve ese problema de forma directa:
+	\begin{itemize}[leftmargin=*]
+		\item \textbf{Registro inmutable y firmado:} cada solicitud, voto, marca temporal y huella de evidencia queda firmada con la cuenta de quien la envía y no se puede alterar después.
+		\item \textbf{Reglas y fianzas automáticas:} el contrato ejecuta el doble voto, la caducidad y la penalización en ETH sin depender de un intermediario.
+		\item \textbf{Ecosistema y red de pruebas:} Solidity \cod{0.8.x} incluye comprobación nativa de desbordamientos, funciona directamente con MetaMask y \cod{ethers.js}, y la red \textbf{Sepolia} permite probar el comportamiento real sin coste económico y verificar el código en Blockscout o Etherscan.
+		\item \textbf{Combinación con IPFS:} guardar logs o capturas en Ethereum sería inviable por gas; en su lugar, la cadena guarda el estado, el CID y el SHA-256, y los ficheros viven en IPFS.
+	\end{itemize}
+
+	% -----------------------------------------------------------------------------
+	% 4. DISENO (Gabriel)
+	% -----------------------------------------------------------------------------
+	\section{Diseño}
+
+	\subsection{Casos de uso}
+
+	La Figura~\ref{fig:v2casos} muestra los actores y casos de uso de la versión ampliada, destacando en azul más oscuro las operaciones nuevas respecto a la Práctica 2.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.98\textwidth]{v2_casos_uso.pdf}
+		\caption{Actores y casos de uso de \cod{CuarentenaEvidenciasV2}}
+		\label{fig:v2casos}
+	\end{figure}
+
+	\subsection{Diagramas de secuencia}
+
+	El funcionamiento se divide en dos flujos: la solicitud y votación de una cuarentena (Figura~\ref{fig:v2seqsol}) y el levantamiento anticipado cuando el equipo ya ha sido desinfectado (Figura~\ref{fig:v2seqlev}).
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.98\textwidth]{v2_secuencia_solicitud.pdf}
+		\caption{Flujo de solicitud, verificación de evidencia, votación y retirada de fianza}
+		\label{fig:v2seqsol}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.98\textwidth]{v2_secuencia_levantamiento.pdf}
+		\caption{Flujo de levantamiento anticipado tras subir el informe de remediación a IPFS}
+		\label{fig:v2seqlev}
+	\end{figure}
+
+	\subsection{Arquitectura de comunicaciones}
+
+	La arquitectura (Figura~\ref{fig:v2arq}) mantiene las tres piezas de la Práctica 2, sin servidor \emph{back-end}:
+
+	\begin{itemize}[leftmargin=*]
+		\item \textbf{Navegador (DApp en React + MetaMask):} calcula el SHA-256 del fichero en local, simula las transacciones con \cod{callStatic} antes de pedir firma y envía las operaciones a Sepolia a través de MetaMask.
+		\item \textbf{Nodo IPFS (Kubo en Docker):} almacena y fija (\emph{pin}) las evidencias y los informes de remediación. La aplicación sube ficheros por la API (\cod{127.0.0.1:5001}, con CORS habilitado para \cod{http://localhost:3000}) y los descarga por el gateway (\cod{127.0.0.1:8080/ipfs/<CID>}).
+		\item \textbf{Blockchain (Ethereum Sepolia):} el contrato \cod{CuarentenaEvidenciasV2} guarda el inventario de equipos, las solicitudes, los votos, las fianzas y el CID junto al hash SHA-256 de cada evidencia.
+	\end{itemize}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.98\textwidth]{v2_arquitectura.pdf}
+		\caption{Arquitectura de comunicaciones del sistema}
+		\label{fig:v2arq}
+	\end{figure}
+
+	\subsection{Modelo de datos}
+
+	Para no disparar el coste de gas ni el tamaño del contrato, el \cod{struct Solicitud} se mantiene compacto igual que en la Práctica 2 y los campos variables (CID, hash, fianza aplicada y datos de levantamiento) se guardan en \emph{mappings} separados indexados por \cod{idSolicitud}. Los equipos se almacenan en \cod{activos[idActivo]} con un identificador correlativo a partir de 1, y cada solicitud creada se añade al historial \cod{_historialPorActivo[idActivo]} (Figura~\ref{fig:v2datos}).
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.96\textwidth]{v2_modelo_datos.pdf}
+		\caption{Modelo de datos on-chain de \cod{CuarentenaEvidenciasV2}}
+		\label{fig:v2datos}
+	\end{figure}
+
+	% -----------------------------------------------------------------------------
+	% 5. IMPLEMENTACION (Gabriel contrato + Xulio front-end)
+	% -----------------------------------------------------------------------------
+	\section{Implementación}
+
+	\subsection{Contrato inteligente}
+
+	El contrato se implementó en \cod{contrato/CuarentenaEvidenciasV2.sol} (Solidity \cod{^0.8.30}, autocontenido sin dependencias externas para poder compilarlo directamente en Remix IDE). Se compiló con Solidity \cod{0.8.34} y el optimizador activado (\cod{runs=200}), y se desplegó en la red de pruebas \textbf{Sepolia} en la dirección:
+
+	\begin{center}
+		\cod{0x1A392487fF52146E5eeb19B0051a5F57123A8ff7}
+	\end{center}
+
+	Para que las pruebas y los vídeos de demostración en Sepolia fueran ágiles se desplegó con \cod{PLAZO_VOTACION = 180} segundos (3 minutos), \cod{DURACION_CUARENTENA = 300} segundos (5 minutos) y \cod{FIANZA_BASE = 0,001 ETH} (\cod{1000000000000000} wei). El ABI y la dirección se guardaron en \cod{dapp_ipfs/src/contracts/src/} para conectar la aplicación web.
+
+	Los cambios principales respecto a \cod{CuarentenaEvidencias} (Práctica 2) son los siguientes:
+
+	\begin{itemize}[leftmargin=*]
+		\item \textbf{Parámetros \cod{immutable} en el constructor:} \cod{PLAZO_VOTACION}, \cod{DURACION_CUARENTENA} y \cod{FIANZA_BASE} se validan dentro de cotas mínimas y máximas al desplegar y no ocupan slots de almacenamiento al ser \cod{immutable}.
+		\item \textbf{Inventario y fianza según criticidad:} \cod{registrarActivo} y \cod{desactivarActivo} gestionan los equipos; \cod{fianzaPorActivo} devuelve \cod{FIANZA_BASE * 2} si la criticidad es \cod{Alta}, y \cod{fianzaPorSolicitud} guarda el importe exacto depositado para devolver o penalizar siempre la misma cantidad.
+		\item \textbf{Consultas para el panel e historial:} \cod{estadoEquipo(idActivo)} devuelve en una sola llamada los datos del activo, su solicitud actual y si está en cuarentena, y \cod{obtenerHistorialActivo(idActivo)} devuelve todas sus solicitudes pasadas.
+		\item \textbf{Levantamiento anticipado:} \cod{solicitarLevantamiento(idActivo, cidRemediacion)} registra el informe de limpieza y reinicia los votos de levantamiento; cuando SOC y servicio confirman con \cod{aprobarLevantamiento}, la solicitud pasa a \cod{Levantada} y \cod{finCuarentena} se iguala a \cod{block.timestamp}.
+		\item \textbf{Controles administrativos:} \cod{revocarAnalista} permite retirar permisos a cuentas comprometidas (impidiendo revocar a un responsable activo sin sustituirlo antes) y \cod{pausar}/\cod{reanudar} detienen nuevas operaciones en caso de incidencia.
+	\end{itemize}
+
+\begin{lstlisting}[float=htbp]
+function solicitarCuarentena(
+    uint256 idActivo,
+    string calldata cidEvidencia,
+    bytes32 hashEvidencia
+) external payable cuandoNoPausado returns (uint256) {
+    if (!analistasAutorizados[msg.sender]) revert NoEresAnalista();
+    Activo storage a = activos[idActivo];
+    if (bytes(a.nombre).length == 0) revert ActivoNoExiste();
+    if (!a.activo) revert ActivoDesactivado();
+    if (bytes(cidEvidencia).length == 0 || bytes(cidEvidencia).length > MAX_LEN_CID)
+        revert CidInvalido();
+    if (hashEvidencia == bytes32(0)) revert HashEvidenciaVacio();
+    ...
+    uint256 fianzaRequerida = fianzaPorActivo(idActivo);
+    if (msg.value != fianzaRequerida) revert FianzaIncorrecta();
+    _verificarYLimpiarAnterior(idActivo);
+    ...
+}
+\end{lstlisting}
+
+	\subsubsection*{Análisis de seguridad}
+
+	Al compilar en Remix con el optimizador activado, el contrato queda por debajo del límite de 24\,576 bytes de la EVM sin advertencias, y el análisis estático integrado (\emph{Remix Pre-Deploy Checks}) devolvió \cod{No high-severity issues} / \cod{No issues found}. La siguiente tabla resume los principales vectores revisados y cómo se mitigan en el código:
+
+	\begin{center}
+		\small
+		\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}X}
+			\toprule
+			\textbf{Riesgo revisado} & \textbf{Cómo se protege en \cod{CuarentenaEvidenciasV2}} \\
+			\midrule
+			Reentrada al retirar ETH & En \cod{retirar()} primero se pone \cod{saldoRetirable[msg.sender] = 0} antes de enviar el ETH, se añade el bloqueo \cod{noReentrante} y cada usuario retira su saldo por separado. \\
+			Bloqueo al devolver fianzas & Ninguna votación ni caducidad envía ETH directamente; solo se suma a \cod{saldoRetirable} para que un receptor defectuoso no bloquee el cierre. \\
+			Fondos atrapados en pausa & \cod{retirar()} y \cod{caducarSolicitud()} no llevan \cod{cuandoNoPausado}, así que nadie pierde acceso a su fianza si se pausa el contrato. \\
+			Permisos y conflicto de intereses & Los responsables deben ser cuentas distintas (\cod{ResponsablesIguales}) y no pueden solicitar cuarentenas (\cod{ResponsableNoSolicita}); se pueden revocar analistas sin dejar responsables huérfanos (\cod{ResponsableNoRevocable}) y cada \cod{Solicitud} conserva a sus dos aprobadores originales. \\
+			Textos largos y bucles & Límite de tamaño en textos (\cod{MAX_LEN_TEXTO = 64}, \cod{MAX_LEN_CID = 128}) y sin bucles en las funciones de escritura. \\
+			Desbordamientos numéricos & Comprobación automática de Solidity \cod{^0.8.30} y límites validados en el constructor. \\
+			Dependencia de \cod{block.timestamp} & Plazos de minutos u horas, muy por encima del margen de pocos segundos entre bloques en Sepolia. \\
+			Integridad de evidencias & Se exige guardar \cod{hashEvidencia} (SHA-256 no vacío) junto al CID de IPFS. \\
+			\bottomrule
+		\end{tabularx}
+	\end{center}
+
+	\textbf{Limitaciones conocidas:} al igual que en la Práctica 2, el CID y el hash son públicos en la blockchain (en un entorno real habría que cifrar las evidencias antes de subirlas o usar una red IPFS privada) y la disponibilidad depende de que algún nodo mantenga fijados (\emph{pin}) los ficheros. Además, el \cod{propietario} es una sola cuenta (en producción convendría una cartera multifirma) y el contrato solo autoriza la cuarentena: el aislamiento real en red debe aplicarlo un agente del EDR leyendo \cod{estaEnCuarentena}.
+
+	\subsection{Aplicación web (Front-end)}
+	% TODO (Xulio)
+
+	% -----------------------------------------------------------------------------
+	% 6. DEMOSTRACION DEL FUNCIONAMIENTO DEL SISTEMA. PRUEBAS (Conjunto)
+	% -----------------------------------------------------------------------------
+	\section{Demostración del funcionamiento del sistema. Pruebas}
+	% TODO (Conjunto)
+
+	% -----------------------------------------------------------------------------
+	% 7. LEAN CANVAS (Xulio)
+	% -----------------------------------------------------------------------------
+	\section{Lean canvas}
+	% TODO (Xulio)
+
+	% -----------------------------------------------------------------------------
+	% 8. ASPECTOS LEGALES (Xulio)
+	% -----------------------------------------------------------------------------
+	\section{Aspectos legales}
+	% TODO (Xulio)
+
+	% -----------------------------------------------------------------------------
+	% 9. CONCLUSIONES (Conjunto)
+	% -----------------------------------------------------------------------------
+	\section{Conclusiones}
+	% TODO (Conjunto)
+
+	% -----------------------------------------------------------------------------
+	% 10. LINEAS FUTURAS (Conjunto)
+	% -----------------------------------------------------------------------------
+	\section{Líneas futuras}
+	% TODO (Conjunto)
+
+	% -----------------------------------------------------------------------------
+	% 11. CONTRIBUCIONES DE CADA MIEMBRO DEL GRUPO (Conjunto)
+	% -----------------------------------------------------------------------------
+	\section{Contribuciones de cada miembro del grupo}
+	% TODO (Conjunto)
+
+	% -----------------------------------------------------------------------------
+	% 12. REFERENCIAS (Conjunto)
+	% -----------------------------------------------------------------------------
+	\section{Referencias}
+	% TODO (Conjunto)
+
+\end{document}

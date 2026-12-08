@@ -1,0 +1,43 @@
+\documentclass[tikz,border=8pt]{standalone}
+\input{estilo}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+	% Grupos
+	\draw[grupo] (0,0) rectangle (7.6,-11.4);
+	\node[font=\large\bfseries] at (3.8,-0.6) {Usuarios};
+	\node[tenue, font=\small] at (3.8,-1.35) {Propietario · Analista · Responsable SOC\\Responsable del servicio · Auditor};
+
+	\draw[grupo] (10.4,0) rectangle (20.6,-5.0);
+	\node[font=\large\bfseries] at (15.5,-0.6) {Almacenamiento descentralizado (IPFS)};
+
+	\draw[grupo] (10.4,-5.8) rectangle (20.6,-11.4);
+	\node[font=\large\bfseries] at (15.5,-6.4) {Blockchain: Ethereum Sepolia};
+
+	% Navegador
+	\draw[rounded corners=3pt, line width=0.7pt, fill=white] (0.5,-2.0) rectangle (7.1,-10.9);
+	\node[font=\small\bfseries] at (3.8,-2.4) {Navegador web (de cada usuario)};
+	\node[caja, minimum width=5.4cm, minimum height=3.6cm] (dapp) at (3.8,-4.9) {\textbf{\large DApp (React)}\\[4pt]{\small\color{tenue}Panel con el estado de los equipos}\\{\small\color{tenue}Solicitud con CID y SHA-256}\\{\small\color{tenue}Votos y levantamiento}\\{\small\color{tenue}Administración (propietario)}\\{\small\color{tenue}Sin servidor back-end}};
+	\node[caja, minimum width=5.4cm, minimum height=2.0cm] (mm) at (3.8,-9.3) {\textbf{\large MetaMask}\\[3pt]{\small\color{tenue}Cartera: guarda las claves}\\{\small\color{tenue}y firma las transacciones}};
+	\draw[flecha] (dapp.south) -- node[etiq, right] {pide la firma} (mm.north);
+
+	% IPFS
+	\draw[rounded corners=3pt, line width=0.7pt, fill=white] (10.9,-1.2) rectangle (20.1,-4.6);
+	\node[font=\small\bfseries] at (15.5,-1.55) {Nodo IPFS (Kubo, en Docker)};
+	\node[caja, minimum width=3.0cm, minimum height=0.95cm] (api) at (13.0,-2.5) {API\\puerto 5001};
+	\node[caja, minimum width=3.0cm, minimum height=0.95cm] (gw) at (13.0,-3.8) {Gateway\\puerto 8080};
+	\node[cylinder, shape border rotate=90, draw, fill=relleno, aspect=0.18, minimum width=3.6cm, minimum height=2.7cm, align=center, font=\small, line width=0.6pt] (ficheros) at (17.8,-3.05) {Evidencias e\\informes de\\remediación\\(por su CID)};
+	\draw[flecha] (api.east) -- (ficheros.west |- api.east);
+	\draw[flecha] (ficheros.west |- gw.east) -- (gw.east);
+
+	% Contrato
+	\node[draw, rounded corners=3pt, fill=white, line width=0.7pt, minimum width=8.8cm, minimum height=3.6cm, align=center] (sc) at (15.5,-8.75) {\textbf{\large Contrato CuarentenaEvidenciasV2}\\[4pt]{\small\color{tenue}inventario de equipos (nombre, servicio, criticidad)}\\{\small\color{tenue}solicitudes, votos y levantamientos}\\{\small\color{tenue}fianzas (saldoRetirable)}\\{\small\color{tenue}CID y hash SHA-256 de cada evidencia}\\{\small\color{tenue}historial de solicitudes por equipo}};
+	\node[font=\small\bfseries\itshape] at (15.5,-11.0) {En la cadena solo se guardan el CID y el hash; el fichero vive en IPFS.};
+
+	% Flechas entre grupos
+	\draw[flecha] (dapp.east |- 0,-3.6) -- node[etiq, above, sloped, pos=0.42] {sube el fichero, recibe el CID} (api.west);
+	\draw[flecha] (dapp.east |- 0,-4.4) -- node[etiq, below, sloped, pos=0.42] {descarga por CID} (gw.west);
+	\draw[flecha] (dapp.east |- 0,-6.2) -- node[etiq, above, sloped, pos=0.45] {consultas de solo lectura} (sc.west |- 0,-8.0);
+	\draw[flecha] (mm.east) -- node[etiq, above, pos=0.45, align=center] {transacciones firmadas\\{\footnotesize\color{tenue}(solicitar, votar, levantar, retirar)}} (sc.west |- mm.east);
+	\draw[respuesta, color=tenue] (18.9,-6.95) -- node[tenue, left] {el CID apunta\\al fichero} (18.9,-4.45);
+\end{tikzpicture}
+\end{document}

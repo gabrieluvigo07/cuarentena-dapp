@@ -1,0 +1,29 @@
+\documentclass[tikz,border=8pt]{standalone}
+\input{estilo}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+	\def\xa{0}\def\xd{3.6}\def\xi{7.2}\def\xc{10.9}\def\xs{14.6}\def\xr{18.3}
+	\def\fin{-12.4}
+	\foreach \x/\t in {\xa/{\textbf{Analista}}, \xd/{\textbf{DApp}}, \xi/{\textbf{Nodo IPFS}\\[-1pt]{\footnotesize(Kubo)}}, \xc/{\textbf{Contrato V2}\\[-1pt]{\footnotesize(Sepolia)}}, \xs/{\textbf{Responsable}\\[-1pt]{\footnotesize SOC}}, \xr/{\textbf{Responsable}\\[-1pt]{\footnotesize del servicio}}} {
+		\node[caja, minimum width=2.9cm, minimum height=0.95cm, font=\small] at (\x,0) {\t};
+		\draw[dashed, color=tenue] (\x,-0.5) -- (\x,\fin);
+	}
+
+	\draw[flecha] (\xa,-1.4) -- node[etiqf, above] {1. selecciona el equipo\\y el informe de remediación} (\xd,-1.4);
+	\draw[flecha] (\xd,-2.4) -- node[etiqf, above] {2. ipfs.add(informe)} (\xi,-2.4);
+	\draw[respuesta] (\xi,-3.0) -- node[etiqf, above] {CID del informe} (\xd,-3.0);
+	\draw[flecha] (\xd,-4.0) -- node[etiqf, above] {3. solicitarLevantamiento(idActivo, cid)} (\xc,-4.0);
+	\draw[flecha] (\xc,-4.8) -- ++(0.7,0) -- ++(0,-0.55) -- ++(-0.62,0);
+	\node[etiq, anchor=west, align=left] at (\xc+0.8,-5.05) {4. guarda el CID del informe y pone\\a cero las dos confirmaciones};
+
+	\draw[flecha] (\xs,-6.4) -- node[etiqf, above] {5. descarga el informe} (\xi,-6.4);
+	\draw[flecha] (\xs,-7.2) -- node[etiqf, above] {6. aprobarLevantamiento(id)} (\xc,-7.2);
+	\draw[flecha] (\xr,-8.2) -- node[etiqf, above] {5. descarga el informe} (\xi,-8.2);
+	\draw[flecha] (\xr,-9.0) -- node[etiqf, above] {6. aprobarLevantamiento(id)} (\xc,-9.0);
+
+	\draw[flecha] (\xc,-9.8) -- ++(0.7,0) -- ++(0,-0.55) -- ++(-0.62,0);
+	\node[etiq, anchor=west, align=left] at (\xc+0.8,-10.05) {7. con las dos confirmaciones: estado Levantada\\y la cuarentena termina en ese momento};
+
+	\node[draw, fill=white, font=\footnotesize, text=tenue, align=center] at ($(\xa,0)!0.5!(\xc,0)+(0,-11.4)$) {si la cuarentena ya no está vigente, el contrato revierte con CuarentenaNoVigente};
+\end{tikzpicture}
+\end{document}

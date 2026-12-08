@@ -1,0 +1,63 @@
+\documentclass[tikz,border=8pt]{standalone}
+\input{estilo}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+	% Participantes
+	\def\xa{0}\def\xd{3.6}\def\xi{7.2}\def\xc{10.9}\def\xs{14.6}\def\xr{18.3}
+	\def\fin{-21.6}
+	\foreach \x/\t in {\xa/{\textbf{Analista}}, \xd/{\textbf{DApp}}, \xi/{\textbf{Nodo IPFS}\\[-1pt]{\footnotesize(Kubo)}}, \xc/{\textbf{Contrato V2}\\[-1pt]{\footnotesize(Sepolia)}}, \xs/{\textbf{Responsable}\\[-1pt]{\footnotesize SOC}}, \xr/{\textbf{Responsable}\\[-1pt]{\footnotesize del servicio}}} {
+		\node[caja, minimum width=2.9cm, minimum height=0.95cm, font=\small] at (\x,0) {\t};
+		\draw[dashed, color=tenue] (\x,-0.5) -- (\x,\fin);
+	}
+
+	% 1
+	\draw[flecha] (\xa,-1.4) -- node[etiqf, above] {1. selecciona equipo\\y fichero de evidencia} (\xd,-1.4);
+	% 2
+	\draw[flecha] (\xd,-2.3) -- node[etiqf, above] {2. fianzaPorActivo(idActivo)} (\xc,-2.3);
+	\draw[respuesta] (\xc,-2.9) -- node[etiqf, above] {fianza (doble si la criticidad es Alta)} (\xd,-2.9);
+	\draw[flecha] (\xd,-3.3) -- ++(0.7,0) -- ++(0,-0.45) -- ++(-0.62,0);
+	\node[etiq, anchor=west] at (\xd+0.8,-3.5) {3. calcula el SHA-256 del fichero};
+	% 4
+	\draw[flecha] (\xd,-4.6) -- node[etiqf, above] {4. simula solicitarCuarentena (CID provisional)} (\xc,-4.6);
+	\draw[respuesta] (\xc,-5.2) -- node[etiqf, above] {aceptaría} (\xd,-5.2);
+	\node[draw, fill=white, font=\footnotesize, text=tenue, align=center, minimum width=6.6cm] at ($(\xd,0)!0.5!(\xc,0)+(0,-5.9)$) {si el contrato la rechazaría, se muestra el error y no se sube nada};
+	% 5
+	\draw[flecha] (\xd,-6.8) -- node[etiqf, above] {5. ipfs.add(fichero)} (\xi,-6.8);
+	\draw[respuesta] (\xi,-7.4) -- node[etiqf, above] {CID} (\xd,-7.4);
+	% 6
+	\draw[flecha] (\xd,-8.4) -- node[etiqf, above] {6. solicitarCuarentena(idActivo, cid, hash)} (\xc,-8.4);
+	\node[tenue] at ($(\xd,0)!0.5!(\xc,0)+(0,-8.75)$) {+ fianza, firmada en MetaMask};
+	\draw[flecha] (\xc,-9.3) -- ++(0.7,0) -- ++(0,-0.55) -- ++(-0.62,0);
+	\node[etiq, anchor=west, align=left] at (\xc+0.8,-9.55) {7. registra la solicitud, el CID y el hash;\\abre el plazo de votación};
+
+	% Responsable SOC
+	\draw[flecha] (\xs,-10.8) -- node[etiqf, above] {8. consulta el equipo} (\xc,-10.8);
+	\draw[respuesta] (\xc,-11.4) -- node[etiqf, above] {CID y hash} (\xs,-11.4);
+	\draw[flecha] (\xs,-12.1) -- node[etiqf, above] {descarga la evidencia y comprueba el hash} (\xi,-12.1);
+	\draw[flecha] (\xs,-12.9) -- node[etiqf, above] {9. votarSOC(id, voto)} (\xc,-12.9);
+
+	% Responsable servicio
+	\draw[flecha] (\xr,-13.8) -- node[etiqf, above] {8. consulta el equipo} (\xc,-13.8);
+	\draw[respuesta] (\xc,-14.4) -- node[etiqf, above] {CID y hash} (\xr,-14.4);
+	\draw[flecha] (\xr,-15.1) -- node[etiqf, above] {descarga la evidencia y comprueba el hash} (\xi,-15.1);
+	\draw[flecha] (\xr,-15.9) -- node[etiqf, above] {9. votarResponsableServicio(id, voto)} (\xc,-15.9);
+
+	% alt
+	\draw[line width=0.7pt] (-0.6,-16.6) rectangle (\xr+1.5,-20.0);
+	\draw[fill=relleno, line width=0.7pt] (-0.6,-16.6) -- (1.2,-16.6) -- (1.2,-16.85) -- (1.0,-17.05) -- (-0.6,-17.05) -- cycle;
+	\node[font=\small\bfseries, anchor=west] at (-0.5,-16.83) {10. alt};
+	\draw[dashed] (-0.6,-17.75) -- (\xr+1.5,-17.75);
+	\draw[dashed] (-0.6,-18.9) -- (\xr+1.5,-18.9);
+	\node[font=\small\itshape, anchor=west] at (-0.3,-17.35) {[dos votos a favor]};
+	\node[font=\small\itshape, anchor=west] at (-0.3,-18.15) {[un voto en contra]};
+	\node[font=\small\itshape, anchor=west] at (-0.3,-19.3) {[plazo vencido]};
+	\node[etiq, anchor=west] at (\xc+0.3,-17.35) {Aprobada: cuarentena; fianza abonada al analista};
+	\node[etiq, anchor=west] at (\xc+0.3,-18.3) {Rechazada: fianza abonada al propietario};
+	\node[etiq, anchor=west, align=left] at (\xc+0.3,-19.45) {caducarSolicitud(id) $\rightarrow$ Caducada;\\fianza abonada al analista};
+
+	% retirar
+	\draw[flecha] (\xa,-20.7) -- node[etiqf, above] {11. retirar()} (\xc,-20.7);
+	\node[tenue] at ($(\xa,0)!0.5!(\xc,0)+(0,-21.05)$) {(o el propietario, si la solicitud fue rechazada)};
+	\draw[respuesta] (\xc,-21.45) -- node[etiqf, above] {} (\xa,-21.45);
+\end{tikzpicture}
+\end{document}

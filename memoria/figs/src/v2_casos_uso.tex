@@ -1,0 +1,52 @@
+\documentclass[tikz,border=8pt]{standalone}
+\input{estilo}
+\begin{document}
+\begin{tikzpicture}
+	% Sistema
+	\draw[rounded corners=2pt, line width=0.7pt] (-1.1,-9.2) rectangle (12.5,1.5);
+	\node[font=\bfseries] at (5.7,1.0) {Sistema de cuarentena colectiva con evidencias en IPFS (V2)};
+
+	% Columna izquierda
+	\node[cunuevo] (registrar) at (1.8,0)     {Registrar / desactivar\\equipos};
+	\node[cunuevo] (autorizar) at (1.8,-1.25) {Autorizar / revocar\\analistas};
+	\node[cu]      (designar)  at (1.8,-2.5)  {Designar a los dos\\responsables};
+	\node[cunuevo] (pausar)    at (1.8,-3.75) {Pausar / reanudar\\el contrato};
+	\node[cu]      (retirar)   at (1.8,-5.0)  {Retirar saldo\\(fianza)};
+	\node[cu]      (solicitar) at (1.8,-6.4)  {Solicitar cuarentena\\(fianza según criticidad)};
+	\node[cunuevo] (levantar)  at (1.8,-8.4)  {Solicitar levantamiento\\(informe de remediación)};
+	\node[cu, minimum width=3.3cm] (subir) at (5.9,-7.4) {Subir fichero\\a IPFS};
+
+	% Columna derecha
+	\node[cu]      (votar)      at (9.7,-0.2) {Votar la solicitud};
+	\node[cunuevo] (aprobarlev) at (9.7,-1.6) {Aprobar el\\levantamiento};
+	\node[cunuevo] (panel)      at (9.7,-3.0) {Consultar panel de\\equipos e historial};
+	\node[cu]      (descargar)  at (9.7,-4.5) {Descargar fichero\\de IPFS (por CID)};
+	\node[cunuevo] (verificar)  at (9.7,-6.3) {Verificar integridad\\(CID y SHA-256)};
+	\node[cu]      (caducar)    at (9.7,-8.2) {Marcar como caducada\\una solicitud vencida};
+
+	% Include
+	\draw[-{Straight Barb[length=2mm]}, dashed] (solicitar.south east) -- node[tenue, above, sloped] {«include»} (subir.north west);
+	\draw[-{Straight Barb[length=2mm]}, dashed] (levantar.north east) -- node[tenue, below, sloped] {«include»} (subir.south west);
+	\draw[-{Straight Barb[length=2mm]}, dashed] (verificar.north) -- node[tenue, right] {«include»} (descargar.south);
+
+	% Actores
+	\actor{prop}{-3.3,-1.6}{Propietario}
+	\actor{anal}{-3.3,-6.9}{Analista}
+	\actor{soc}{15.2,-0.6}{Responsable\\del SOC}
+	\actor{serv}{15.2,-3.3}{Responsable\\del servicio}
+	\actor{aud}{15.2,-6.0}{Auditor}
+	\actor{cual}{15.2,-8.4}{Cualquiera}
+
+	% Relaciones
+	\foreach \c in {registrar, autorizar, designar, pausar, retirar} \draw (prop) -- (\c.west);
+	\foreach \c in {retirar, solicitar, levantar} \draw (anal) -- (\c.west);
+	\foreach \c in {votar, aprobarlev, panel, descargar} \draw (soc) -- (\c.east);
+	\foreach \c in {votar, aprobarlev, panel, descargar} \draw (serv) -- (\c.east);
+	\foreach \c in {panel, descargar, verificar} \draw (aud) -- (\c.east);
+	\draw (cual) -- (caducar.east);
+
+	% Leyenda
+	\node[draw, fill=nuevo, line width=1.1pt, ellipse, minimum width=0.9cm, minimum height=0.45cm] at (-0.4,-9.9) {};
+	\node[anchor=west, font=\footnotesize] at (0.2,-9.9) {Casos de uso nuevos o ampliados respecto a la Práctica 2};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,55 @@
+\documentclass[tikz,border=8pt]{standalone}
+\input{estilo}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm, font=\small]
+	\node[draw, line width=0.7pt, rounded corners=2pt, fill=white, anchor=north, align=left, inner sep=0pt] (act) at (0,0) {%
+		\begin{tabular}{@{\hspace{8pt}}l@{\hspace{8pt}}}
+			\multicolumn{1}{c}{\rule[-5pt]{0pt}{16pt}\textbf{Activo} \hfill {\footnotesize\color{tenue}activos[idActivo]}}\\\hline
+			\rule{0pt}{13pt}nombre : string ($\le$ 64 bytes)\\
+			servicio : string ($\le$ 64 bytes)\\
+			criticidad : Criticidad (Baja, Media, Alta)\\
+			activo : bool\\[3pt]
+		\end{tabular}};
+
+	\node[draw, line width=0.7pt, rounded corners=2pt, fill=white, anchor=north, align=left, inner sep=0pt] (sol) at (9.6,0) {%
+		\begin{tabular}{@{\hspace{8pt}}l@{\hspace{8pt}}}
+			\multicolumn{1}{c}{\rule[-5pt]{0pt}{16pt}\textbf{Solicitud} \hfill {\footnotesize\color{tenue}solicitudes[idSolicitud]}}\\\hline
+			\rule{0pt}{13pt}idActivo : uint256\\
+			solicitante, aprobadorSOC, responsableServicio : address\\
+			venceVotacion, finCuarentena : uint64\\
+			votoSOC, apruebaSOC, votoServicio, apruebaServicio : bool\\
+			estado : EstadoSolicitud\\
+			{\footnotesize\color{tenue}(Pendiente, Aprobada, Rechazada, Caducada, Levantada)}\\[3pt]
+		\end{tabular}};
+
+	\node[draw, line width=0.7pt, rounded corners=2pt, fill=white, anchor=north, align=left, inner sep=0pt] (porsol) at (9.6,-4.6) {%
+		\begin{tabular}{@{\hspace{8pt}}l@{\hspace{8pt}}}
+			\multicolumn{1}{c}{\rule[-5pt]{0pt}{16pt}\textbf{Datos por solicitud} \hfill {\footnotesize\color{tenue}mappings [idSolicitud]}}\\\hline
+			\rule{0pt}{13pt}evidenciaPorSolicitud : string (CID, $\le$ 128 bytes)\\
+			hashEvidenciaPorSolicitud : bytes32 (SHA-256)\\
+			fianzaPorSolicitud : uint256 (wei depositados)\\
+			remediacionPorSolicitud : string (CID del informe)\\
+			levVotoSOC, levVotoServicio : bool\\[3pt]
+		\end{tabular}};
+
+	\node[draw, line width=0.7pt, rounded corners=2pt, fill=white, anchor=north, align=left, inner sep=0pt] (poract) at (0,-3.6) {%
+		\begin{tabular}{@{\hspace{8pt}}l@{\hspace{8pt}}}
+			\multicolumn{1}{c}{\rule[-5pt]{0pt}{16pt}\textbf{Datos por equipo} \hfill {\footnotesize\color{tenue}mappings [idActivo]}}\\\hline
+			\rule{0pt}{13pt}solicitudActualPorActivo : uint256\\
+			\_historialPorActivo : uint256[]\\[3pt]
+		\end{tabular}};
+
+	\node[draw, line width=0.7pt, rounded corners=2pt, fill=white, anchor=north, align=left, inner sep=0pt] (porcuenta) at (0,-6.3) {%
+		\begin{tabular}{@{\hspace{8pt}}l@{\hspace{8pt}}}
+			\multicolumn{1}{c}{\rule[-5pt]{0pt}{16pt}\textbf{Datos por cuenta} \hfill {\footnotesize\color{tenue}mappings [address]}}\\\hline
+			\rule{0pt}{13pt}analistasAutorizados : bool\\
+			saldoRetirable : uint256\\[3pt]
+		\end{tabular}};
+
+	\draw[line width=0.6pt] (act.east |- 0,-1.4) -- (sol.west |- 0,-1.4);
+	\node[above right, font=\footnotesize] at (act.east |- 0,-1.4) {1};
+	\node[above left, font=\footnotesize] at (sol.west |- 0,-1.4) {0..*};
+	\draw[line width=0.6pt] (sol.south) -- node[right, font=\footnotesize] {1 : 1} (porsol.north);
+	\draw[line width=0.6pt] (act.south) -- node[right, font=\footnotesize] {1 : 1} (poract.north);
+\end{tikzpicture}
+\end{document}
