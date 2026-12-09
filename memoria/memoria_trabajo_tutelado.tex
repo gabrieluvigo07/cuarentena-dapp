@@ -8,7 +8,7 @@
 % -----------------------------------------------------------------------------
 \newcommand{\nombrePractica}{Trabajo Tutelado: Cuarentena colectiva con evidencias en IPFS}
 \newcommand{\nombreAsignatura}{Tecnologías de Registro Distribuido y Blockchain}
-\newcommand{\alumnos}{Gabriel Ngodji Entcheu y Xulio [Apellidos]}
+\newcommand{\alumnos}{Gabriel Ngodji Entcheu y Xulio Mougán Iglesias}
 \newcommand{\cursoAcademico}{2026--2027}
 \newcommand{\fechaEntrega}{11 de diciembre de 2026}
 
@@ -30,6 +30,7 @@
 \usepackage{fancyhdr}
 \usepackage{titlesec}
 \usepackage{listings}
+\usepackage{xurl}
 \usepackage{hyperref}
 \usepackage{float}
 \renewcommand{\labelitemi}{\textbullet}
@@ -133,13 +134,34 @@
 	\section{Introducción}
 
 	\subsection{Motivación}
-	% TODO (Xulio)
+	Cuando el EDR (\emph{Endpoint Detection and Response}) de una organización detecta actividad sospechosa en un equipo ---un PowerShell ofuscado lanzado desde un documento de Office, la descarga de un binario sin firmar o un intento de movimiento lateral por SMB---, la medida de contención más eficaz es aislarlo de la red: se corta el canal con el atacante y se impide que el compromiso se extienda~\cite{cisa-cm0065}. Las propias soluciones EDR del mercado ofrecen este aislamiento con un solo clic~\cite{mde-respond}.
+
+	El problema no es técnico sino organizativo. Aislar un equipo tiene un coste: si es el servidor de ficheros de un departamento o una máquina de producción, el servicio se detiene. En la práctica chocan dos intereses legítimos:
+
+	\begin{itemize}[leftmargin=*]
+		\item El \textbf{equipo de seguridad (SOC)} quiere contener cuanto antes, porque cada minuto de retraso da ventaja al atacante.
+		\item El \textbf{responsable del servicio} quiere evitar paradas por falsas alarmas, que son frecuentes en cualquier SOC.
+	\end{itemize}
+
+	Hoy esta decisión suele tomarse de forma unilateral o por canales informales (una llamada, un correo, un \emph{ticket}), y queda registrada, si acaso, en sistemas que controla una de las partes. Cuando algo sale mal ---se aísla un servidor crítico sin motivo, o no se aísla un equipo que acaba propagando un \emph{ransomware}--- es difícil demostrar después quién pidió qué, con qué prueba y quién lo autorizó. El conflicto se agrava cuando el SOC es un proveedor externo (MSSP, \emph{Managed Security Service Provider}) y la responsabilidad se reparte entre dos empresas.
 
 	\subsection{Definición del escenario}
-	% TODO (Xulio)
+	Se considera una organización mediana cuyos equipos están protegidos por un EDR y vigilados por un SOC, que puede ser propio o estar externalizado en un MSSP. Cada equipo pertenece a un servicio de negocio (contabilidad, ficheros, web corporativa…) y tiene una criticidad asignada. Intervienen los actores descritos en la Sección~3: el propietario del sistema, los analistas del SOC, el responsable del SOC, el responsable del servicio y, opcionalmente, un auditor.
+
+	El flujo típico es el siguiente: el EDR genera una alerta sobre el equipo \cod{WKS-0002}; un analista revisa el registro y decide que hay indicios suficientes para aislarlo. En lugar de hacerlo por su cuenta, sube el fichero de evidencia, solicita la cuarentena y deposita una fianza. El responsable del SOC y el del servicio descargan la evidencia, comprueban que no ha sido alterada y votan. Solo si ambos están de acuerdo el equipo queda en cuarentena durante un tiempo limitado; si después se desinfecta, el analista aporta el informe de remediación y la cuarentena puede levantarse antes de tiempo. Toda la secuencia queda firmada y registrada en una blockchain pública, de forma que cualquiera ---incluido un auditor externo o el propio agente del EDR--- puede consultarla y verificarla sin depender de ninguna de las partes.
 
 	\subsection{Objetivos}
-	% TODO (Xulio)
+	El objetivo general es desarrollar una aplicación descentralizada (DApp) que permita decidir de forma conjunta, trazable y verificable la cuarentena de equipos ante incidentes de seguridad, partiendo de la Práctica~2. Los objetivos específicos son:
+
+	\begin{enumerate}[leftmargin=*]
+		\item Exigir la \textbf{doble aprobación} (SOC y servicio) antes de aislar un equipo, con plazos de votación y caducidad automáticos.
+		\item Ligar cada solicitud a una \textbf{evidencia verificable}: fichero en IPFS identificado por su CID y huella SHA-256 registrada en la cadena.
+		\item Desincentivar las solicitudes infundadas mediante una \textbf{fianza} proporcional a la criticidad del equipo.
+		\item Mantener un \textbf{inventario de equipos} y el \textbf{historial completo} de solicitudes de cada uno, a modo de cadena de custodia.
+		\item Permitir el \textbf{levantamiento anticipado} de una cuarentena con un informe de remediación aprobado por ambos responsables.
+		\item Ofrecer una \textbf{interfaz web} usable por perfiles no técnicos en blockchain: panel de estado, bandeja de votación, verificación de integridad con un clic y administración.
+		\item Aplicar buenas prácticas de \textbf{seguridad en contratos inteligentes} y analizar las limitaciones del diseño.
+	\end{enumerate}
 
 	% -----------------------------------------------------------------------------
 	% 2. ESTUDIO DEL ESTADO DEL ARTE (Xulio)
@@ -147,15 +169,65 @@
 	\section{Estudio del estado del arte}
 
 	\subsection{Análisis de soluciones parecidas}
-	% TODO (Xulio)
+	Las soluciones existentes que abordan el problema, total o parcialmente, se pueden agrupar en cuatro familias:
+
+	\begin{itemize}[leftmargin=*]
+		\item \textbf{EDR/XDR con aislamiento de equipos.} Productos como Microsoft Defender for Endpoint, CrowdStrike Falcon o SentinelOne permiten aislar un equipo de la red manteniendo solo la conexión con el propio servicio de seguridad, y liberarlo después~\cite{mde-respond,elastic-3rd}. La acción la lanza un analista con permisos, sin aprobación de terceros, y queda registrada en el centro de acciones del fabricante. Algunos incorporan ya aislamiento autónomo con liberación automática para limitar el impacto en el negocio~\cite{mde-qnet}.
+		\item \textbf{Plataformas SOAR.} Herramientas de orquestación y respuesta (Cortex XSOAR, Splunk SOAR, Check Point Playblocks…) automatizan los \emph{playbooks} de respuesta y pueden incluir un paso de aprobación humana antes de aislar un equipo, con una duración máxima configurable~\cite{checkpoint-isolate}. Los registros residen en la propia plataforma.
+		\item \textbf{Gestión de cambios ITSM.} Sistemas como ServiceNow o Jira Service Management formalizan aprobaciones mediante \emph{tickets}, pero son lentos para una respuesta a incidentes y su historial es modificable por los administradores.
+		\item \textbf{Integridad de evidencias con blockchain.} Servicios de sellado de tiempo como OpenTimestamps~\cite{opentimestamps} o infraestructuras como Guardtime KSI~\cite{guardtime} anclan huellas de ficheros en una cadena para demostrar que existían y no han cambiado. En el ámbito académico existen numerosas propuestas de cadena de custodia digital sobre blockchain~\cite{coc-survey}. Estas soluciones garantizan la integridad de la prueba, pero no gestionan la decisión de contención.
+	\end{itemize}
 
 	\subsection{Comparativa con la solución propuesta}
 
 	\subsubsection{Funcionalidades}
-	% TODO (Xulio)
+	La Tabla~\ref{tab:comparativa-func} compara las funcionalidades principales. La solución propuesta no sustituye al EDR ---el aislamiento físico de red lo sigue aplicando el agente---, sino que añade la capa de gobierno de la decisión que los demás no cubren de forma verificable.
+
+	\begin{table}[H]
+		\centering
+		\small
+		\caption{Comparativa de funcionalidades}
+		\label{tab:comparativa-func}
+		\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X ccccc}
+			\toprule
+			\textbf{Funcionalidad} & \textbf{EDR} & \textbf{SOAR} & \textbf{ITSM} & \textbf{Sellado} & \textbf{Propuesta} \\
+			\midrule
+			Aislamiento técnico del equipo & Sí & Vía EDR & No & No & Vía EDR \\
+			Aprobación de varias partes & No & Opcional & Sí & No & Sí (obligatoria) \\
+			Plazos y caducidad automáticos & Parcial & Sí & Parcial & No & Sí \\
+			Evidencia ligada a la decisión & Interna & Interna & Adjunto & Sí & Sí (CID + SHA-256) \\
+			Incentivo contra falsas alarmas & No & No & No & No & Sí (fianza) \\
+			Historial por equipo & Sí & Sí & Sí & No & Sí \\
+			Levantamiento con informe & Manual & Sí & Sí & No & Sí (doble aprobación) \\
+			Automatización y detección & Sí & Sí & No & No & No \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
 
 	\subsubsection{Ciberseguridad}
-	% TODO (Xulio)
+	Desde el punto de vista de la seguridad, la diferencia principal es dónde reside la confianza (Tabla~\ref{tab:comparativa-seg}). En las soluciones centralizadas, el registro de quién decidió qué lo custodia el fabricante o el administrador de la plataforma, que podría alterarlo; en la propuesta, cada acción va firmada con la clave privada de quien la realiza y queda en un registro que ninguna de las partes controla.
+
+	\begin{table}[H]
+		\centering
+		\small
+		\caption{Comparativa de aspectos de ciberseguridad}
+		\label{tab:comparativa-seg}
+		\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+			\toprule
+			\textbf{Aspecto} & \textbf{EDR / SOAR / ITSM} & \textbf{Solución propuesta} \\
+			\midrule
+			Integridad del registro & Depende del administrador de la plataforma & Inmutable en la blockchain \\
+			No repudio & Usuario y contraseña (o SSO) & Firma ECDSA de cada transacción \\
+			Integridad de la evidencia & Se confía en el almacenamiento & Verificable por cualquiera con el SHA-256 \\
+			Punto único de fallo o de confianza & El proveedor de la plataforma & No hay (red Ethereum + IPFS) \\
+			Separación de funciones & Configurable, modificable por el administrador & Impuesta por el código del contrato \\
+			Confidencialidad & Alta (datos privados) & Baja: datos públicos; requiere cifrado o IPFS privado \\
+			Velocidad de contención & Inmediata & Minutos (tiempo de votación) \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+
+	La solución asume, por tanto, un compromiso consciente: gana transparencia y verificabilidad a cambio de velocidad y confidencialidad. Por eso tiene más sentido para equipos de criticidad media o alta, donde una parada injustificada es cara, que para contener de inmediato un \emph{ransomware} en curso, caso en el que el aislamiento automático del EDR sigue siendo la primera línea.
 
 	% -----------------------------------------------------------------------------
 	% 3. ANALISIS (Gabriel)
@@ -360,7 +432,70 @@ function solicitarCuarentena(
 	\textbf{Limitaciones conocidas:} al igual que en la Práctica 2, el CID y el hash son públicos en la blockchain (en un entorno real habría que cifrar las evidencias antes de subirlas o usar una red IPFS privada) y la disponibilidad depende de que algún nodo mantenga fijados (\emph{pin}) los ficheros. Además, el \cod{propietario} es una sola cuenta (en producción convendría una cartera multifirma) y el contrato solo autoriza la cuarentena: el aislamiento real en red debe aplicarlo un agente del EDR leyendo \cod{estaEnCuarentena}.
 
 	\subsection{Aplicación web (Front-end)}
-	% TODO (Xulio)
+	La aplicación web se desarrolló en React sobre la base de la Práctica~2 y se conecta al contrato \cod{CuarentenaEvidenciasV2} desplegado en Sepolia. No existe servidor propio (\emph{back-end}): todo el código se ejecuta en el navegador, que habla directamente con dos sistemas:
+
+	\begin{itemize}[leftmargin=*]
+		\item \textbf{Ethereum}, mediante la librería \cod{ethers.js} (v5) y MetaMask, que actúa como proveedor de acceso a la red y firma las transacciones con la clave privada del usuario. Para invocar el contrato se usan su dirección y su ABI, guardadas en \cod{src/contracts/src/}.
+		\item \textbf{IPFS}, mediante \cod{kubo-rpc-client} contra la API del nodo Kubo local (\cod{127.0.0.1:5001}) para subir (\cod{add}) y descargar (\cod{cat}) ficheros; los enlaces para abrir un fichero en el navegador usan el gateway (\cod{127.0.0.1:8080}).
+	\end{itemize}
+
+	\subsubsection*{Estructura}
+
+	El código se organizó en componentes con una responsabilidad clara (Tabla~\ref{tab:componentes}). El componente principal concentra la conexión y la lectura de datos, y los demás reciben esos datos como propiedades, de modo que solo hay una fuente de verdad.
+
+	\begin{table}[H]
+		\centering
+		\small
+		\caption{Componentes de la aplicación web}
+		\label{tab:componentes}
+		\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X}
+			\toprule
+			\textbf{Fichero} & \textbf{Función} \\
+			\midrule
+			\cod{App.js} & Conexión con MetaMask, lectura de roles, parámetros, saldo e inventario; navegación por pestañas; funciones comunes para enviar transacciones \\
+			\cod{utils.js} & SHA-256, subida y descarga de IPFS, traducción de errores, lectura de equipos y solicitudes, cálculo del estado visible de cada equipo \\
+			\cod{PanelEquipos.js} & Panel de estado: contadores, tarjetas por equipo con código de colores, cuentas atrás, filtros y búsqueda \\
+			\cod{Solicitar.js} & Formulario del analista: elección del equipo, fianza según criticidad y envío de la evidencia \\
+			\cod{DetalleEquipo.js} & Ficha del equipo: solicitud actual, votos, caducidad, levantamiento anticipado e historial completo \\
+			\cod{Bandeja.js} & Tareas pendientes del responsable conectado (votaciones y levantamientos) \\
+			\cod{Administracion.js} & Pantalla del propietario: inventario, analistas, responsables y pausa de emergencia \\
+			\cod{Comunes.js} & Elementos reutilizables, entre ellos el verificador de integridad \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+
+	La interfaz se adapta al rol de la cuenta conectada: la pestaña de administración solo aparece para el propietario, la bandeja muestra a cada responsable únicamente lo que le toca decidir y los botones de voto o de levantamiento solo se muestran a quien puede usarlos. Esta adaptación es una comodidad de uso, no un control de seguridad: los permisos los impone siempre el contrato.
+
+	% TODO: añadir capturas del panel, la bandeja y la verificación de integridad tras las pruebas
+
+	\subsubsection*{Lectura y escritura}
+
+	Las \textbf{lecturas} son llamadas \cod{view} gratuitas que no requieren firma. La aplicación lee el inventario completo (\cod{totalActivos}, \cod{activos}, \cod{solicitudActualPorActivo} y los \emph{mappings} de cada solicitud) al conectarse, cada 20 segundos y, además, cada vez que el contrato emite un evento, de modo que un voto realizado desde otra cuenta se refleja en pocos segundos. El estado que se muestra de cada equipo se calcula a partir de la solicitud actual y de la hora: por ejemplo, una solicitud \cod{Pendiente} con el plazo vencido se presenta como \emph{votación vencida}, y un equipo sin solicitudes como \emph{sin incidentes} (la función \cod{estadoEquipo} del contrato devuelve \cod{Pendiente} también en ese caso, por lo que se comprueba si el identificador de solicitud es cero).
+
+	Las \textbf{escrituras} pasan por una función común que primero simula la transacción con \cod{callStatic} y solo después la envía. Si el contrato la va a rechazar, el usuario ve el motivo sin gastar gas; los errores personalizados del contrato se traducen a mensajes comprensibles (por ejemplo, \cod{SolicitudActiva} se muestra como \emph{«Ese equipo ya tiene una votación o una cuarentena en curso»}). Cada operación muestra un enlace a la transacción en Etherscan.
+
+	\subsubsection*{Solicitud con evidencia}
+
+	El flujo de solicitud sigue el diagrama de la Figura~\ref{fig:v2seqsol}. El SHA-256 se calcula en el propio navegador con la API Web Crypto y se convierte al formato \cod{bytes32} que espera el contrato. Antes de subir nada a IPFS se simula la solicitud con un CID provisional, de forma que una petición que el contrato rechazaría no deja ficheros huérfanos en el nodo:
+
+\begin{lstlisting}
+const bytes = await leerFichero(fichero);
+const hash = await sha256(bytes);                 // 0x + 64 hex (bytes32)
+await contratoFirma.callStatic.solicitarCuarentena(
+    idActivo, "cid-provisional", hash, { value: fianza });
+const cid = await subirAIpfs(bytes);              // ipfs.add + files.cp
+await enviar("solicitarCuarentena", [idActivo, cid, hash], { value: fianza });
+\end{lstlisting}
+
+	La fianza se obtiene del contrato con \cod{fianzaPorActivo}, de modo que la aplicación no necesita conocer la regla de criticidad. Los tiempos de votación y cuarentena también se leen del contrato (\cod{PLAZO_VOTACION} y \cod{DURACION_CUARENTENA}), por lo que la interfaz funciona igual con cualquier configuración de despliegue.
+
+	\subsubsection*{Verificación de integridad}
+
+	Los responsables, y cualquier auditor, pueden comprobar con un clic que la evidencia no se ha alterado: la aplicación descarga el fichero de IPFS a partir del CID, recalcula su SHA-256 y lo compara con el registrado en la cadena. El resultado coincide con el de herramientas estándar como \cod{sha256sum}, lo que permite repetir la comprobación fuera de la aplicación.
+
+	\subsubsection*{Levantamiento y administración}
+
+	En la ficha de un equipo en cuarentena, un analista que no sea responsable de esa solicitud puede subir el informe de remediación a IPFS y pedir el levantamiento; los responsables lo aprueban desde su bandeja o desde la propia ficha. La pantalla de administración permite al propietario dar de alta y de baja equipos, autorizar y revocar analistas (comprobando en tiempo real si una dirección ya está autorizada), designar a los responsables y pausar o reanudar el contrato; mientras está en pausa, la aplicación muestra un aviso y deshabilita las operaciones bloqueadas, pero mantiene disponibles la retirada de fianzas y la caducidad de solicitudes.
 
 	% -----------------------------------------------------------------------------
 	% 6. DEMOSTRACION DEL FUNCIONAMIENTO DEL SISTEMA. PRUEBAS (Conjunto)
@@ -372,13 +507,81 @@ function solicitarCuarentena(
 	% 7. LEAN CANVAS (Xulio)
 	% -----------------------------------------------------------------------------
 	\section{Lean canvas}
-	% TODO (Xulio)
+	La Figura~\ref{fig:leancanvas} resume el modelo de negocio con la plantilla \emph{Lean Canvas}. Se plantea como un producto para proveedores de seguridad gestionada (MSSP) y empresas con SOC propio, que se integraría con los EDR que ya usan en lugar de competir con ellos.
+
+	\newcommand{\lc}[2]{\textbf{#1}\par\vspace{2pt}\scriptsize #2}
+	\begin{figure}[H]
+		\centering
+		\footnotesize
+		\renewcommand{\arraystretch}{1.25}
+		\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+			\hline
+				\lc{Problema}{%
+				1. Aislar un equipo enfrenta a seguridad y negocio.\par
+				2. La decisión se toma de forma unilateral o informal.\par
+				3. Los registros los controla una de las partes y no prueban nada ante un conflicto.\par
+				\textit{Alternativas actuales:} aislamiento directo desde el EDR, aprobaciones por correo o \emph{ticket}.}
+			& \lc{Solución}{%
+				Doble aprobación en un contrato inteligente, evidencias en IPFS con huella SHA-256, fianza contra falsas alarmas y panel de estado.}
+				\par\vspace{4pt}\hrule\vspace{4pt}
+				\lc{Métricas clave}{%
+				Equipos gestionados, tiempo medio hasta la decisión, porcentaje de solicitudes rechazadas (falsas alarmas) y disputas resueltas con el registro.}
+			& \lc{Propuesta de valor única}{%
+				\textit{Cada aislamiento, decidido por dos y demostrable por cualquiera.}\par
+				Decisiones de contención rápidas y defendibles ante dirección, clientes, auditores o un juez, sin depender de la palabra de nadie.}
+			& \lc{Ventaja diferencial}{%
+				Registro verificable por terceros sin confiar en el proveedor del servicio; reglas que ni el propio fabricante puede saltarse.}
+				\par\vspace{4pt}\hrule\vspace{4pt}
+				\lc{Canales}{%
+				Integraciones en los \emph{marketplaces} de EDR y SOAR, acuerdos con MSSP, consultoras de cumplimiento NIS2 y congresos de ciberseguridad.}
+			& \lc{Segmentos de clientes}{%
+				MSSP que gestionan varios clientes y sus clientes.\par
+				Empresas medianas y grandes con SOC propio y varias unidades de negocio.\par
+				Entidades afectadas por NIS2.\par
+				\textit{Primeros usuarios:} MSSP que ya sufren disputas con clientes por paradas.} \\
+			\hline
+			\multicolumn{2}{|>{\raggedright\arraybackslash}p{\dimexpr0.4\textwidth-2\tabcolsep\relax}|}{\lc{Estructura de costes}{%
+				Desarrollo y mantenimiento, auditoría externa de contratos, comisiones de red (en producción, una red de capa 2 para reducirlas), nodos IPFS con fijado y cifrado de ficheros, soporte e integración, y cumplimiento normativo.}}
+			& \multicolumn{3}{>{\raggedright\arraybackslash}p{\dimexpr0.6\textwidth-2\tabcolsep\relax}|}{\lc{Fuentes de ingresos}{%
+				Suscripción por equipo protegido y mes; licencia por MSSP con número de clientes ilimitado; servicios de integración con el EDR del cliente; informes de auditoría y certificación del historial.}} \\
+			\hline
+		\end{tabularx}
+		\caption{Lean Canvas de la solución}
+		\label{fig:leancanvas}
+	\end{figure}
 
 	% -----------------------------------------------------------------------------
 	% 8. ASPECTOS LEGALES (Xulio)
 	% -----------------------------------------------------------------------------
 	\section{Aspectos legales}
-	% TODO (Xulio)
+	\subsubsection*{Protección de datos (RGPD)}
+
+	Las evidencias de un incidente contienen casi siempre datos personales: nombres de usuario, direcciones IP, nombres de equipo asociados a empleados o rutas de ficheros. Su tratamiento con fines de seguridad de la red está amparado por el interés legítimo (art.~6.1.f RGPD), que el considerando~49 menciona expresamente para garantizar la seguridad de redes y sistemas de información. Cuando el SOC es un MSSP, este actúa como encargado del tratamiento y debe existir el contrato del art.~28. Además, las direcciones Ethereum de los empleados que votan son datos seudónimos que los identifican dentro de la organización.
+
+	El uso de blockchain e IPFS plantea dos tensiones con el RGPD que el Comité Europeo de Protección de Datos analiza en sus directrices sobre blockchain~\cite{edpb-blockchain}: la inmutabilidad choca con los derechos de rectificación y supresión (art.~17), y la publicidad de los datos choca con la minimización y la confidencialidad. El diseño las mitiga en parte, porque en la cadena solo se guardan el CID, el hash y las direcciones, nunca el contenido de la evidencia. Aun así, en producción serían necesarias medidas adicionales:
+
+	\begin{itemize}[leftmargin=*]
+		\item \textbf{Cifrar las evidencias} antes de subirlas a IPFS, o usar una red IPFS privada; en el prototipo se sube el fichero en claro a un nodo público, lo que no sería aceptable con datos reales.
+		\item Poder \textbf{dejar de fijar} (\emph{unpin}) los ficheros al acabar el plazo de conservación, sabiendo que no se garantiza su borrado si otros nodos los han copiado.
+		\item Valorar una blockchain \textbf{permisionada} o una capa~2 privada si la organización no quiere exponer ni siquiera la actividad seudónima.
+		\item Realizar una \textbf{evaluación de impacto} (art.~35) e informar a los empleados del tratamiento, de acuerdo con los derechos digitales en el ámbito laboral de la LOPDGDD (arts.~87 a~91).
+	\end{itemize}
+
+	\subsubsection*{Directiva NIS2}
+
+	La Directiva (UE) 2022/2555 (NIS2) obliga a las entidades esenciales e importantes a gestionar los incidentes y a notificarlos en plazos muy cortos (alerta temprana en 24~horas, notificación en 72~horas e informe final en un mes), con sanciones de hasta 10 millones de euros o el 2\,\% del volumen de negocio para las esenciales. Un registro inmutable de quién decidió contener un equipo, cuándo y con qué prueba facilita tanto esas notificaciones como la rendición de cuentas de los órganos de dirección que exige la norma. En España el plazo de transposición venció el 17 de octubre de 2024 y, a la fecha de esta memoria, la ley que la incorpora (Ley de Coordinación y Gobernanza de la Ciberseguridad) sigue en tramitación~\cite{interior-nis2}.
+
+	\subsubsection*{Valor probatorio y cadena de custodia}
+
+	Una evidencia digital solo es útil ante un tribunal o un auditor si se puede demostrar que no se ha alterado desde que se obtuvo. El registro del hash SHA-256 con su marca temporal en la cadena y el historial de quién manejó cada solicitud aportan esa trazabilidad. Sin embargo, una marca de tiempo de Ethereum no es un sello de tiempo cualificado según el Reglamento eIDAS, por lo que su valor se apreciaría libremente por el juez como prueba electrónica. En un uso real convendría combinarla con un sello cualificado o un peritaje.
+
+	\subsubsection*{Fianzas en criptomonedas}
+
+	Las fianzas se depositan en ETH. En un despliegue real la organización estaría custodiando criptoactivos, con implicaciones contables y fiscales, y el valor de la fianza fluctuaría con el precio del ETH. Una alternativa sería usar una \emph{stablecoin} regulada por el Reglamento MiCA (UE) 2023/1114, o sustituir la fianza económica por un sistema de reputación interno. También habría que reflejar en el contrato de servicio con el MSSP, o en la normativa interna, que las fianzas de solicitudes rechazadas pasan al propietario.
+
+	\subsubsection*{Contratos inteligentes y responsabilidad}
+
+	Un contrato inteligente no es por sí mismo un contrato en sentido jurídico: ejecuta reglas, pero la relación entre las partes (empresa, MSSP, empleados) debe estar regulada en un contrato tradicional que reconozca el sistema como mecanismo de decisión y registro. Ese acuerdo debe prever también qué ocurre si el contrato tiene un fallo, si se pierde la clave de un responsable o si es necesario pausarlo.
 
 	% -----------------------------------------------------------------------------
 	% 9. CONCLUSIONES (Conjunto)
@@ -402,6 +605,21 @@ function solicitarCuarentena(
 	% 12. REFERENCIAS (Conjunto)
 	% -----------------------------------------------------------------------------
 	\section{Referencias}
-	% TODO (Conjunto)
+	% Referencias de las secciones 1, 2, 7 y 8. Añadir aquí las del resto.
+	\begingroup
+	\renewcommand{\section}[2]{}
+	\begin{thebibliography}{99}
+		\bibitem{cisa-cm0065} CISA. \emph{Isolate Endpoints from Network (CM0065)}. Eviction Strategies Tool, 2025. \url{https://www.cisa.gov/eviction-strategies-tool/info-countermeasures/CM0065}
+		\bibitem{mde-respond} Microsoft. \emph{Take response actions on a device}. Microsoft Defender for Endpoint documentation. \url{https://learn.microsoft.com/defender-endpoint/respond-machine-alerts}
+		\bibitem{mde-qnet} Microsoft Security Blog. \emph{129 seconds: How Microsoft Defender disrupted ransomware at QNET}, agosto de 2026. \url{https://microsoft.com/en-us/security/blog/2026/08/04/129-seconds-disruption-microsoft-defender-stops-ransomware-qnet/}
+		\bibitem{elastic-3rd} Elastic. \emph{Third-party response actions (CrowdStrike, SentinelOne, Microsoft Defender for Endpoint)}. \url{https://www.elastic.co/docs/solutions/security/endpoint-response-actions/configure-third-party-response-actions}
+		\bibitem{checkpoint-isolate} Check Point. \emph{Playblocks: Isolate endpoint device}. \url{https://sc1.checkpoint.com/documents/Infinity_Portal/WebAdminGuides/EN/Playblocks-Admin-Guide/Topics/isolateendpointdevice/isolate-device.html}
+		\bibitem{opentimestamps} OpenTimestamps. \url{https://opentimestamps.org}
+		\bibitem{guardtime} Guardtime. \emph{KSI Blockchain}. \url{https://guardtime.com}
+		\bibitem{coc-survey} T.~K.~Dasaklis, F.~Casino y C.~Patsakis. \emph{SoK: Blockchain Solutions for Forensics}. arXiv:2005.12640, 2020. \url{https://arxiv.org/abs/2005.12640}
+		\bibitem{edpb-blockchain} European Data Protection Board. \emph{Guidelines 02/2025 on processing of personal data through blockchain technologies}, versión 2.0, adoptada el 7 de julio de 2026. \url{https://www.edpb.europa.eu/system/files/2026-07/edpb_guidelines_202502_blockchain_v2_en.pdf}
+		\bibitem{interior-nis2} Ministerio del Interior. \emph{El Consejo de Ministros aprueba el anteproyecto de Ley de Coordinación y Gobernanza de la Ciberseguridad}, 14 de enero de 2025. \url{https://www.interior.gob.es/opencms/en/detail-pages/article/El-Consejo-de-Ministros-aprueba-el-anteproyecto-de-Ley-de-Coordinacion-y-Gobernanza-de-la-Ciberseguridad/}
+	\end{thebibliography}
+	\endgroup
 
 \end{document}
