@@ -134,9 +134,9 @@
 	\section{Introducción}
 
 	\subsection{Motivación}
-	Cuando el EDR (\emph{Endpoint Detection and Response}) de una organización detecta actividad sospechosa en un equipo ---un PowerShell ofuscado lanzado desde un documento de Office, la descarga de un binario sin firmar o un intento de movimiento lateral por SMB---, la medida de contención más eficaz es aislarlo de la red: se corta el canal con el atacante y se impide que el compromiso se extienda~\cite{cisa-cm0065}. Las propias soluciones EDR del mercado ofrecen este aislamiento con un solo clic~\cite{mde-respond}.
+	Cuando el EDR (\emph{Endpoint Detection and Response}) de una organización detecta actividad sospechosa en un equipo ---un PowerShell ofuscado lanzado desde un documento de Office, la descarga de un binario sin firmar o un intento de movimiento lateral por SMB---, la medida de contención más eficaz es aislarlo de la red, se corta el canal con el atacante y se impide que el compromiso se extienda~\cite{cisa-cm0065}. Las propias soluciones EDR del mercado ofrecen este aislamiento con un solo clic~\cite{mde-respond}.
 
-	El problema no es técnico sino organizativo. Aislar un equipo tiene un coste: si es el servidor de ficheros de un departamento o una máquina de producción, el servicio se detiene. En la práctica chocan dos intereses legítimos:
+	El problema no es técnico sino organizativo. Aislar un equipo tiene un coste, si es el servidor de ficheros de un departamento o una máquina de producción, el servicio se detiene. En la práctica chocan dos intereses legítimos:
 
 	\begin{itemize}[leftmargin=*]
 		\item El \textbf{equipo de seguridad (SOC)} quiere contener cuanto antes, porque cada minuto de retraso da ventaja al atacante.
@@ -146,9 +146,9 @@
 	Hoy esta decisión suele tomarse de forma unilateral o por canales informales (una llamada, un correo, un \emph{ticket}), y queda registrada, si acaso, en sistemas que controla una de las partes. Cuando algo sale mal ---se aísla un servidor crítico sin motivo, o no se aísla un equipo que acaba propagando un \emph{ransomware}--- es difícil demostrar después quién pidió qué, con qué prueba y quién lo autorizó. El conflicto se agrava cuando el SOC es un proveedor externo (MSSP, \emph{Managed Security Service Provider}) y la responsabilidad se reparte entre dos empresas.
 
 	\subsection{Definición del escenario}
-	Se considera una organización mediana cuyos equipos están protegidos por un EDR y vigilados por un SOC, que puede ser propio o estar externalizado en un MSSP. Cada equipo pertenece a un servicio de negocio (contabilidad, ficheros, web corporativa…) y tiene una criticidad asignada. Intervienen los actores descritos en la Sección~3: el propietario del sistema, los analistas del SOC, el responsable del SOC, el responsable del servicio y, opcionalmente, un auditor.
+	Se considera una organización mediana cuyos equipos están protegidos por un EDR y vigilados por un SOC, que puede ser propio o estar externalizado en un MSSP. Cada equipo pertenece a un servicio de negocio (contabilidad, ficheros, web corporativa…) y tiene una criticidad asignada. Intervienen los actores descritos en la Sección~3, el propietario del sistema, los analistas del SOC, el responsable del SOC, el responsable del servicio y, opcionalmente, un auditor.
 
-	El flujo típico es el siguiente: el EDR genera una alerta sobre el equipo \cod{WKS-0002}; un analista revisa el registro y decide que hay indicios suficientes para aislarlo. En lugar de hacerlo por su cuenta, sube el fichero de evidencia, solicita la cuarentena y deposita una fianza. El responsable del SOC y el del servicio descargan la evidencia, comprueban que no ha sido alterada y votan. Solo si ambos están de acuerdo el equipo queda en cuarentena durante un tiempo limitado; si después se desinfecta, el analista aporta el informe de remediación y la cuarentena puede levantarse antes de tiempo. Toda la secuencia queda firmada y registrada en una blockchain pública, de forma que cualquiera ---incluido un auditor externo o el propio agente del EDR--- puede consultarla y verificarla sin depender de ninguna de las partes.
+	El flujo típico es el siguiente. El EDR genera una alerta sobre el equipo \cod{WKS-0002}, un analista revisa el registro y decide que hay indicios suficientes para aislarlo. En lugar de hacerlo por su cuenta, sube el fichero de evidencia, solicita la cuarentena y deposita una fianza. El responsable del SOC y el del servicio descargan la evidencia, comprueban que no ha sido alterada y votan. Solo si ambos están de acuerdo el equipo queda en cuarentena durante un tiempo limitado, si después se desinfecta, el analista aporta el informe de remediación y la cuarentena puede levantarse antes de tiempo. Toda la secuencia queda firmada y registrada en una blockchain pública, de forma que cualquiera ---incluido un auditor externo o el propio agente del EDR--- puede consultarla y verificarla sin depender de ninguna de las partes.
 
 	\subsection{Objetivos}
 	El objetivo general es desarrollar una aplicación descentralizada (DApp) que permita decidir de forma conjunta, trazable y verificable la cuarentena de equipos ante incidentes de seguridad, partiendo de la Práctica~2. Los objetivos específicos son:
@@ -205,7 +205,7 @@
 	\end{table}
 
 	\subsubsection{Ciberseguridad}
-	Desde el punto de vista de la seguridad, la diferencia principal es dónde reside la confianza (Tabla~\ref{tab:comparativa-seg}). En las soluciones centralizadas, el registro de quién decidió qué lo custodia el fabricante o el administrador de la plataforma, que podría alterarlo; en la propuesta, cada acción va firmada con la clave privada de quien la realiza y queda en un registro que ninguna de las partes controla.
+	Desde el punto de vista de la seguridad, la diferencia principal es dónde reside la confianza (Tabla~\ref{tab:comparativa-seg}). En las soluciones centralizadas, el registro de quién decidió qué lo custodia el fabricante o el administrador de la plataforma, que podría alterarlo en la propuesta, cada acción va firmada con la clave privada de quien la realiza y queda en un registro que ninguna de las partes controla.
 
 	\begin{table}[H]
 		\centering
@@ -221,20 +221,20 @@
 			Integridad de la evidencia & Se confía en el almacenamiento & Verificable por cualquiera con el SHA-256 \\
 			Punto único de fallo o de confianza & El proveedor de la plataforma & No hay (red Ethereum + IPFS) \\
 			Separación de funciones & Configurable, modificable por el administrador & Impuesta por el código del contrato \\
-			Confidencialidad & Alta (datos privados) & Baja: datos públicos; requiere cifrado o IPFS privado \\
+			Confidencialidad & Alta (datos privados) & Baja: datos públicos requiere cifrado o IPFS privado \\
 			Velocidad de contención & Inmediata & Minutos (tiempo de votación) \\
 			\bottomrule
 		\end{tabularx}
 	\end{table}
 
-	La solución asume, por tanto, un compromiso consciente: gana transparencia y verificabilidad a cambio de velocidad y confidencialidad. Por eso tiene más sentido para equipos de criticidad media o alta, donde una parada injustificada es cara, que para contener de inmediato un \emph{ransomware} en curso, caso en el que el aislamiento automático del EDR sigue siendo la primera línea.
+	La solución asume, por tanto, un compromiso consciente, gana transparencia y verificabilidad a cambio de velocidad y confidencialidad. Por eso tiene más sentido para equipos de criticidad media o alta, donde una parada injustificada es cara, que para contener de inmediato un \emph{ransomware} en curso, caso en el que el aislamiento automático del EDR sigue siendo la primera línea.
 
 	% -----------------------------------------------------------------------------
 	% 3. ANALISIS (Gabriel)
 	% -----------------------------------------------------------------------------
 	\section{Análisis}
 
-	El punto de partida es el contrato \cod{CuarentenaEvidencias} de la Práctica 2, donde un analista subía una evidencia a IPFS y pedía aislar un activo identificado solo por un número. Para convertirlo en un sistema completo se cubren las carencias que quedaron pendientes: llevar un inventario real de equipos, poder levantar una cuarentena antes de tiempo cuando el equipo ya está limpio, guardar el historial de incidentes de cada máquina y reforzar la seguridad del contrato.
+	El punto de partida es el contrato \cod{CuarentenaEvidencias} de la Práctica 2, donde un analista subía una evidencia a IPFS y pedía aislar un activo identificado solo por un número. Para convertirlo en un sistema completo se cubren las carencias que quedaron pendientes, llevar un inventario real de equipos, poder levantar una cuarentena antes de tiempo cuando el equipo ya está limpio, guardar el historial de incidentes de cada máquina y reforzar la seguridad del contrato.
 
 	\subsection{Actores}
 
@@ -271,8 +271,8 @@
 		\item \textbf{Inventario de equipos:} el propietario registra cada activo con su nombre, servicio y criticidad (\cod{Baja}, \cod{Media} o \cod{Alta}), y puede desactivarlo si no tiene una solicitud o cuarentena en curso.
 		\item \textbf{Gestión de permisos:} el propietario autoriza y revoca analistas y configura a los dos responsables. No se puede revocar a un responsable mientras siga asignado.
 		\item \textbf{Solicitud con evidencia y fianza variable:} solo un analista autorizado (que no sea responsable) puede solicitar cuarentena sobre un equipo activo, aportando el CID de IPFS, el hash SHA-256 del fichero y la fianza (\cod{FIANZA_BASE}, o el doble si el equipo es de criticidad \cod{Alta}).
-		\item \textbf{Doble aprobación, rechazo y caducidad:} hacen falta los dos votos a favor dentro del plazo para aprobar la cuarentena; un solo voto en contra la rechaza y pasa la fianza al propietario. Si vence el plazo sin resolverse, cualquiera puede marcarla como caducada y la fianza vuelve al analista.
-		\item \textbf{Levantamiento anticipado:} mientras una cuarentena sigue activa, un analista puede subir a IPFS un informe de remediación; con la confirmación del SOC y del responsable del servicio, la cuarentena termina al instante.
+		\item \textbf{Doble aprobación, rechazo y caducidad:} hacen falta los dos votos a favor dentro del plazo para aprobar la cuarentena, un solo voto en contra la rechaza y pasa la fianza al propietario. Si vence el plazo sin resolverse, cualquiera puede marcarla como caducada y la fianza vuelve al analista.
+		\item \textbf{Levantamiento anticipado:} mientras una cuarentena sigue activa, un analista puede subir a IPFS un informe de remediación, con la confirmación del SOC y del responsable del servicio, la cuarentena termina al instante.
 		\item \textbf{Panel de equipos e historial:} el contrato ofrece lecturas directas del estado de cada equipo (\cod{estadoEquipo}) y de todas sus solicitudes pasadas (\cod{obtenerHistorialActivo}).
 		\item \textbf{Retirada de fianzas y pausa de emergencia:} las fianzas se cobran con \cod{retirar}. Si el propietario pausa el contrato, se bloquean nuevas operaciones pero \cod{retirar} y \cod{caducarSolicitud} siguen disponibles para no atrapar fondos.
 	\end{itemize}
@@ -289,14 +289,14 @@
 
 	\subsection{Justificación del uso de Ethereum}
 
-	En la respuesta a incidentes hay dos intereses que chocan: el SOC quiere aislar rápido un equipo sospechoso y el responsable del servicio quiere evitar paradas por falsas alarmas. Si el registro se guarda en una base de datos interna, quien administra ese servidor puede modificar votos, fechas o evidencias a posteriori sin que un auditor pueda demostrarlo.
+	En la respuesta a incidentes hay dos intereses que chocan, el SOC quiere aislar rápido un equipo sospechoso y el responsable del servicio quiere evitar paradas por falsas alarmas. Si el registro se guarda en una base de datos interna, quien administra ese servidor puede modificar votos, fechas o evidencias a posteriori sin que un auditor pueda demostrarlo.
 
 	Usar \textbf{Ethereum} resuelve ese problema de forma directa:
 	\begin{itemize}[leftmargin=*]
 		\item \textbf{Registro inmutable y firmado:} cada solicitud, voto, marca temporal y huella de evidencia queda firmada con la cuenta de quien la envía y no se puede alterar después.
 		\item \textbf{Reglas y fianzas automáticas:} el contrato ejecuta el doble voto, la caducidad y la penalización en ETH sin depender de un intermediario.
 		\item \textbf{Ecosistema y red de pruebas:} Solidity \cod{0.8.x} incluye comprobación nativa de desbordamientos, funciona directamente con MetaMask y \cod{ethers.js}, y la red \textbf{Sepolia} permite probar el comportamiento real sin coste económico y verificar el código en Blockscout o Etherscan.
-		\item \textbf{Combinación con IPFS:} guardar logs o capturas en Ethereum sería inviable por gas; en su lugar, la cadena guarda el estado, el CID y el SHA-256, y los ficheros viven en IPFS.
+		\item \textbf{Combinación con IPFS:} guardar logs o capturas en Ethereum sería inviable por gas en su lugar, la cadena guarda el estado, el CID y el SHA-256, y los ficheros viven en IPFS.
 	\end{itemize}
 
 	% -----------------------------------------------------------------------------
@@ -317,7 +317,7 @@
 
 	\subsection{Diagramas de secuencia}
 
-	El funcionamiento se divide en dos flujos: la solicitud y votación de una cuarentena (Figura~\ref{fig:v2seqsol}) y el levantamiento anticipado cuando el equipo ya ha sido desinfectado (Figura~\ref{fig:v2seqlev}).
+	El funcionamiento se divide en dos flujos. La solicitud y votación de una cuarentena (Figura~\ref{fig:v2seqsol}) y el levantamiento anticipado cuando el equipo ya ha sido desinfectado (Figura~\ref{fig:v2seqlev}).
 
 	\begin{figure}[H]
 		\centering
@@ -380,10 +380,10 @@
 
 	\begin{itemize}[leftmargin=*]
 		\item \textbf{Parámetros \cod{immutable} en el constructor:} \cod{PLAZO_VOTACION}, \cod{DURACION_CUARENTENA} y \cod{FIANZA_BASE} se validan dentro de cotas mínimas y máximas al desplegar y no ocupan slots de almacenamiento al ser \cod{immutable}.
-		\item \textbf{Inventario y fianza según criticidad:} \cod{registrarActivo} y \cod{desactivarActivo} gestionan los equipos; \cod{fianzaPorActivo} devuelve \cod{FIANZA_BASE * 2} si la criticidad es \cod{Alta}, y \cod{fianzaPorSolicitud} guarda el importe exacto depositado para devolver o penalizar siempre la misma cantidad.
+		\item \textbf{Inventario y fianza según criticidad:} \cod{registrarActivo} y \cod{desactivarActivo} gestionan los equipos \cod{fianzaPorActivo} devuelve \cod{FIANZA_BASE * 2} si la criticidad es \cod{Alta}, y \cod{fianzaPorSolicitud} guarda el importe exacto depositado para devolver o penalizar siempre la misma cantidad.
 		\item \textbf{Consultas para el panel e historial:} \cod{estadoEquipo(idActivo)} devuelve en una sola llamada los datos del activo, su solicitud actual y si está en cuarentena, y \cod{obtenerHistorialActivo(idActivo)} devuelve todas sus solicitudes pasadas.
-		\item \textbf{Levantamiento anticipado:} \cod{solicitarLevantamiento(idActivo, cidRemediacion)} registra un único informe de limpieza (impidiendo que un responsable se lo apruebe a sí mismo o que se sobrescriba reiniciando votos); cuando SOC y servicio confirman con \cod{aprobarLevantamiento}, la solicitud pasa a \cod{Levantada} y \cod{finCuarentena} se iguala a \cod{block.timestamp}.
-		\item \textbf{Controles administrativos y caducidad:} \cod{revocarAnalista} permite retirar permisos a cuentas comprometidas (impidiendo revocar a un responsable activo sin sustituirlo antes y bloqueando su voto en solicitudes abiertas si se revoca tras sustituirlo) y \cod{pausar}/\cod{reanudar} detienen nuevas operaciones en caso de incidencia. Como en Ethereum no existen tareas automáticas por reloj, una solicitud vencida sigue constando como \cod{Pendiente} hasta que alguien llama a \cod{caducarSolicitud} o registra una nueva solicitud sobre ese activo; el panel web lo muestra como «votación vencida» comparando \cod{venceVotacion} con la hora actual.
+		\item \textbf{Levantamiento anticipado:} \cod{solicitarLevantamiento(idActivo, cidRemediacion)} registra un único informe de limpieza (impidiendo que un responsable se lo apruebe a sí mismo o que se sobrescriba reiniciando votos) cuando SOC y servicio confirman con \cod{aprobarLevantamiento}, la solicitud pasa a \cod{Levantada} y \cod{finCuarentena} se iguala a \cod{block.timestamp}.
+		\item \textbf{Controles administrativos y caducidad:} \cod{revocarAnalista} permite retirar permisos a cuentas comprometidas (impidiendo revocar a un responsable activo sin sustituirlo antes y bloqueando su voto en solicitudes abiertas si se revoca tras sustituirlo) y \cod{pausar}/\cod{reanudar} detienen nuevas operaciones en caso de incidencia. Como en Ethereum no existen tareas automáticas por reloj, una solicitud vencida sigue constando como \cod{Pendiente} hasta que alguien llama a \cod{caducarSolicitud} o registra una nueva solicitud sobre ese activo el panel web lo muestra como «votación vencida» comparando \cod{venceVotacion} con la hora actual.
 	\end{itemize}
 
 \begin{lstlisting}[float=htbp]
@@ -418,9 +418,9 @@ function solicitarCuarentena(
 			\textbf{Riesgo revisado} & \textbf{Cómo se protege en \cod{CuarentenaEvidenciasV2}} \\
 			\midrule
 			Reentrada al retirar ETH & En \cod{retirar()} primero se pone \cod{saldoRetirable[msg.sender] = 0} antes de enviar el ETH, se añade el bloqueo \cod{noReentrante} y cada usuario retira su saldo por separado. \\
-			Bloqueo al devolver fianzas & Ninguna votación ni caducidad envía ETH directamente; solo se suma a \cod{saldoRetirable} para que un receptor defectuoso no bloquee el cierre. \\
+			Bloqueo al devolver fianzas & Ninguna votación ni caducidad envía ETH directamente, solo se suma a \cod{saldoRetirable} para que un receptor defectuoso no bloquee el cierre. \\
 			Fondos atrapados en pausa & \cod{retirar()} y \cod{caducarSolicitud()} no llevan \cod{cuandoNoPausado}, así que nadie pierde acceso a su fianza si se pausa el contrato. \\
-			Permisos y conflicto de intereses & El propietario no puede nombrarse responsable (evita que rechace solicitudes para quedarse fianzas), los responsables deben ser cuentas distintas (\cod{ResponsablesIguales}) y no pueden solicitar cuarentenas ni levantamientos (\cod{ResponsableNoSolicita}); si se sustituye y revoca a un responsable comprometido, pierde también la capacidad de votar en solicitudes abiertas. \\
+			Permisos y conflicto de intereses & El propietario no puede nombrarse responsable (evita que rechace solicitudes para quedarse fianzas), los responsables deben ser cuentas distintas (\cod{ResponsablesIguales}) y no pueden solicitar cuarentenas ni levantamientos (\cod{ResponsableNoSolicita}), si se sustituye y revoca a un responsable comprometido, pierde también la capacidad de votar en solicitudes abiertas. \\
 			Bloqueo de levantamientos & Una cuarentena solo admite un informe de levantamiento (\cod{LevantamientoYaSolicitado}), evitando que alguien reinicie los votos indefinidamente. \\
 			Textos largos y bucles & Límite de tamaño en textos (\cod{MAX_LEN_TEXTO = 64}, \cod{MAX_LEN_CID = 128}) y sin bucles en las funciones de escritura. \\
 			Desbordamientos numéricos & Comprobación automática de Solidity \cod{^0.8.30} y límites validados en el constructor. \\
@@ -433,11 +433,11 @@ function solicitarCuarentena(
 	\textbf{Limitaciones conocidas:} al igual que en la Práctica 2, el CID y el hash son públicos en la blockchain (en un entorno real habría que cifrar las evidencias antes de subirlas o usar una red IPFS privada) y la disponibilidad depende de que algún nodo mantenga fijados (\emph{pin}) los ficheros. Además, el \cod{propietario} es una sola cuenta (en producción convendría una cartera multifirma) y el contrato solo autoriza la cuarentena: el aislamiento real en red debe aplicarlo un agente del EDR leyendo \cod{estaEnCuarentena}.
 
 	\subsection{Aplicación web (Front-end)}
-	La aplicación web se desarrolló en React sobre la base de la Práctica~2 y se conecta al contrato \cod{CuarentenaEvidenciasV2} desplegado en Sepolia. No existe servidor propio (\emph{back-end}): todo el código se ejecuta en el navegador, que habla directamente con dos sistemas:
+	La aplicación web se desarrolló en React sobre la base de la Práctica~2 y se conecta al contrato \cod{CuarentenaEvidenciasV2} desplegado en Sepolia. No existe servidor propio (\emph{back-end}), todo el código se ejecuta en el navegador, que habla directamente con dos sistemas:
 
 	\begin{itemize}[leftmargin=*]
 		\item \textbf{Ethereum}, mediante la librería \cod{ethers.js} (v5) y MetaMask, que actúa como proveedor de acceso a la red y firma las transacciones con la clave privada del usuario. Para invocar el contrato se usan su dirección y su ABI, guardadas en \cod{src/contracts/src/}.
-		\item \textbf{IPFS}, mediante \cod{kubo-rpc-client} contra la API del nodo Kubo local (\cod{127.0.0.1:5001}) para subir (\cod{add}) y descargar (\cod{cat}) ficheros; los enlaces para abrir un fichero en el navegador usan el gateway (\cod{127.0.0.1:8080}).
+		\item \textbf{IPFS}, mediante \cod{kubo-rpc-client} contra la API del nodo Kubo local (\cod{127.0.0.1:5001}) para subir (\cod{add}) y descargar (\cod{cat}) ficheros, los enlaces para abrir un fichero en el navegador usan el gateway (\cod{127.0.0.1:8080}).
 	\end{itemize}
 
 	\subsubsection*{Estructura}
@@ -453,7 +453,7 @@ function solicitarCuarentena(
 			\toprule
 			\textbf{Fichero} & \textbf{Función} \\
 			\midrule
-			\cod{App.js} & Conexión con MetaMask, lectura de roles, parámetros, saldo e inventario; navegación por pestañas; funciones comunes para enviar transacciones \\
+			\cod{App.js} & Conexión con MetaMask, lectura de roles, parámetros, saldo e inventario, navegación por pestañas, funciones comunes para enviar transacciones \\
 			\cod{utils.js} & SHA-256, subida y descarga de IPFS, traducción de errores, lectura de equipos y solicitudes, cálculo del estado visible de cada equipo \\
 			\cod{PanelEquipos.js} & Panel de estado: contadores, tarjetas por equipo con código de colores, cuentas atrás, filtros y búsqueda \\
 			\cod{Solicitar.js} & Formulario del analista: elección del equipo, fianza según criticidad y envío de la evidencia \\
@@ -465,7 +465,7 @@ function solicitarCuarentena(
 		\end{tabularx}
 	\end{table}
 
-	La interfaz se adapta al rol de la cuenta conectada: la pestaña de administración solo aparece para el propietario, la bandeja muestra a cada responsable únicamente lo que le toca decidir y los botones de voto o de levantamiento solo se muestran a quien puede usarlos. Esta adaptación es una comodidad de uso, no un control de seguridad: los permisos los impone siempre el contrato.
+	La interfaz se adapta al rol de la cuenta conectada, la pestaña de administración solo aparece para el propietario, la bandeja muestra a cada responsable únicamente lo que le toca decidir y los botones de voto o de levantamiento solo se muestran a quien puede usarlos. Esta adaptación es una comodidad de uso, no un control de seguridad. Los permisos los impone siempre el contrato.
 
 	% TODO: añadir capturas del panel, la bandeja y la verificación de integridad tras las pruebas
 
@@ -473,7 +473,7 @@ function solicitarCuarentena(
 
 	Las \textbf{lecturas} son llamadas \cod{view} gratuitas que no requieren firma. La aplicación lee el inventario completo (\cod{totalActivos}, \cod{activos}, \cod{solicitudActualPorActivo} y los \emph{mappings} de cada solicitud) al conectarse, cada 20 segundos y, además, cada vez que el contrato emite un evento, de modo que un voto realizado desde otra cuenta se refleja en pocos segundos. El estado que se muestra de cada equipo se calcula a partir de la solicitud actual y de la hora: por ejemplo, una solicitud \cod{Pendiente} con el plazo vencido se presenta como \emph{votación vencida}, y un equipo sin solicitudes como \emph{sin incidentes} (la función \cod{estadoEquipo} del contrato devuelve \cod{Pendiente} también en ese caso, por lo que se comprueba si el identificador de solicitud es cero).
 
-	Las \textbf{escrituras} pasan por una función común que primero simula la transacción con \cod{callStatic} y solo después la envía. Si el contrato la va a rechazar, el usuario ve el motivo sin gastar gas; los errores personalizados del contrato se traducen a mensajes comprensibles (por ejemplo, \cod{SolicitudActiva} se muestra como \emph{«Ese equipo ya tiene una votación o una cuarentena en curso»}). Cada operación muestra un enlace a la transacción en Etherscan.
+	Las \textbf{escrituras} pasan por una función común que primero simula la transacción con \cod{callStatic} y solo después la envía. Si el contrato la va a rechazar, el usuario ve el motivo sin gastar gas, los errores personalizados del contrato se traducen a mensajes comprensibles (por ejemplo, \cod{SolicitudActiva} se muestra como \emph{«Ese equipo ya tiene una votación o una cuarentena en curso»}). Cada operación muestra un enlace a la transacción en Etherscan.
 
 	\subsubsection*{Solicitud con evidencia}
 
@@ -492,11 +492,11 @@ await enviar("solicitarCuarentena", [idActivo, cid, hash], { value: fianza });
 
 	\subsubsection*{Verificación de integridad}
 
-	Los responsables, y cualquier auditor, pueden comprobar con un clic que la evidencia no se ha alterado: la aplicación descarga el fichero de IPFS a partir del CID, recalcula su SHA-256 y lo compara con el registrado en la cadena. El resultado coincide con el de herramientas estándar como \cod{sha256sum}, lo que permite repetir la comprobación fuera de la aplicación.
+	Los responsables, y cualquier auditor, pueden comprobar con un clic que la evidencia no se ha alterado. La aplicación descarga el fichero de IPFS a partir del CID, recalcula su SHA-256 y lo compara con el registrado en la cadena. El resultado coincide con el de herramientas estándar como \cod{sha256sum}, lo que permite repetir la comprobación fuera de la aplicación.
 
 	\subsubsection*{Levantamiento y administración}
 
-	En la ficha de un equipo en cuarentena, un analista que no sea responsable de esa solicitud puede subir el informe de remediación a IPFS y pedir el levantamiento; los responsables lo aprueban desde su bandeja o desde la propia ficha. La pantalla de administración permite al propietario dar de alta y de baja equipos, autorizar y revocar analistas (comprobando en tiempo real si una dirección ya está autorizada), designar a los responsables y pausar o reanudar el contrato; mientras está en pausa, la aplicación muestra un aviso y deshabilita las operaciones bloqueadas, pero mantiene disponibles la retirada de fianzas y la caducidad de solicitudes.
+	En la ficha de un equipo en cuarentena, un analista que no sea responsable de esa solicitud puede subir el informe de remediación a IPFS y pedir el levantamiento, los responsables lo aprueban desde su bandeja o desde la propia ficha. La pantalla de administración permite al propietario dar de alta y de baja equipos, autorizar y revocar analistas (comprobando en tiempo real si una dirección ya está autorizada), designar a los responsables y pausar o reanudar el contrato, mientras está en pausa, la aplicación muestra un aviso y deshabilita las operaciones bloqueadas, pero mantiene disponibles la retirada de fianzas y la caducidad de solicitudes.
 
 	% -----------------------------------------------------------------------------
 	% 6. DEMOSTRACION DEL FUNCIONAMIENTO DEL SISTEMA. PRUEBAS (Conjunto)
@@ -531,7 +531,7 @@ await enviar("solicitarCuarentena", [idActivo, cid, hash], { value: fianza });
 				\textit{Cada aislamiento, decidido por dos y demostrable por cualquiera.}\par
 				Decisiones de contención rápidas y defendibles ante dirección, clientes, auditores o un juez, sin depender de la palabra de nadie.}
 			& \lc{Ventaja diferencial}{%
-				Registro verificable por terceros sin confiar en el proveedor del servicio; reglas que ni el propio fabricante puede saltarse.}
+				Registro verificable por terceros sin confiar en el proveedor del servicio, reglas que ni el propio fabricante puede saltarse.}
 				\par\vspace{4pt}\hrule\vspace{4pt}
 				\lc{Canales}{%
 				Integraciones en los \emph{marketplaces} de EDR y SOAR, acuerdos con MSSP, consultoras de cumplimiento NIS2 y congresos de ciberseguridad.}
@@ -544,7 +544,7 @@ await enviar("solicitarCuarentena", [idActivo, cid, hash], { value: fianza });
 			\multicolumn{2}{|>{\raggedright\arraybackslash}p{\dimexpr0.4\textwidth-2\tabcolsep\relax}|}{\lc{Estructura de costes}{%
 				Desarrollo y mantenimiento, auditoría externa de contratos, comisiones de red (en producción, una red de capa 2 para reducirlas), nodos IPFS con fijado y cifrado de ficheros, soporte e integración, y cumplimiento normativo.}}
 			& \multicolumn{3}{>{\raggedright\arraybackslash}p{\dimexpr0.6\textwidth-2\tabcolsep\relax}|}{\lc{Fuentes de ingresos}{%
-				Suscripción por equipo protegido y mes; licencia por MSSP con número de clientes ilimitado; servicios de integración con el EDR del cliente; informes de auditoría y certificación del historial.}} \\
+				Suscripción por equipo protegido y mes, licencia por MSSP con número de clientes ilimitado, servicios de integración con el EDR del cliente, informes de auditoría y certificación del historial.}} \\
 			\hline
 		\end{tabularx}
 		\caption{Lean Canvas de la solución}
@@ -559,10 +559,10 @@ await enviar("solicitarCuarentena", [idActivo, cid, hash], { value: fianza });
 
 	Las evidencias de un incidente contienen casi siempre datos personales: nombres de usuario, direcciones IP, nombres de equipo asociados a empleados o rutas de ficheros. Su tratamiento con fines de seguridad de la red está amparado por el interés legítimo (art.~6.1.f RGPD), que el considerando~49 menciona expresamente para garantizar la seguridad de redes y sistemas de información. Cuando el SOC es un MSSP, este actúa como encargado del tratamiento y debe existir el contrato del art.~28. Además, las direcciones Ethereum de los empleados que votan son datos seudónimos que los identifican dentro de la organización.
 
-	El uso de blockchain e IPFS plantea dos tensiones con el RGPD que el Comité Europeo de Protección de Datos analiza en sus directrices sobre blockchain~\cite{edpb-blockchain}: la inmutabilidad choca con los derechos de rectificación y supresión (art.~17), y la publicidad de los datos choca con la minimización y la confidencialidad. El diseño las mitiga en parte, porque en la cadena solo se guardan el CID, el hash y las direcciones, nunca el contenido de la evidencia. Aun así, en producción serían necesarias medidas adicionales:
+	El uso de blockchain e IPFS plantea dos tensiones con el RGPD que el Comité Europeo de Protección de Datos analiza en sus directrices sobre blockchain~\cite{edpb-blockchain}. La inmutabilidad choca con los derechos de rectificación y supresión (art.~17), y la publicidad de los datos choca con la minimización y la confidencialidad. El diseño las mitiga en parte, porque en la cadena solo se guardan el CID, el hash y las direcciones, nunca el contenido de la evidencia. Aun así, en producción serían necesarias medidas adicionales:
 
 	\begin{itemize}[leftmargin=*]
-		\item \textbf{Cifrar las evidencias} antes de subirlas a IPFS, o usar una red IPFS privada; en el prototipo se sube el fichero en claro a un nodo público, lo que no sería aceptable con datos reales.
+		\item \textbf{Cifrar las evidencias} antes de subirlas a IPFS, o usar una red IPFS privada, en el prototipo se sube el fichero en claro a un nodo público, lo que no sería aceptable con datos reales.
 		\item Poder \textbf{dejar de fijar} (\emph{unpin}) los ficheros al acabar el plazo de conservación, sabiendo que no se garantiza su borrado si otros nodos los han copiado.
 		\item Valorar una blockchain \textbf{permisionada} o una capa~2 privada si la organización no quiere exponer ni siquiera la actividad seudónima.
 		\item Realizar una \textbf{evaluación de impacto} (art.~35) e informar a los empleados del tratamiento, de acuerdo con los derechos digitales en el ámbito laboral de la LOPDGDD (arts.~87 a~91).
@@ -582,31 +582,50 @@ await enviar("solicitarCuarentena", [idActivo, cid, hash], { value: fianza });
 
 	\subsubsection*{Contratos inteligentes y responsabilidad}
 
-	Un contrato inteligente no es por sí mismo un contrato en sentido jurídico: ejecuta reglas, pero la relación entre las partes (empresa, MSSP, empleados) debe estar regulada en un contrato tradicional que reconozca el sistema como mecanismo de decisión y registro. Ese acuerdo debe prever también qué ocurre si el contrato tiene un fallo, si se pierde la clave de un responsable o si es necesario pausarlo.
+	Un contrato inteligente no es por sí mismo un contrato en sentido jurídico, ejecuta reglas, pero la relación entre las partes (empresa, MSSP, empleados) debe estar regulada en un contrato tradicional que reconozca el sistema como mecanismo de decisión y registro. Ese acuerdo debe prever también qué ocurre si el contrato tiene un fallo, si se pierde la clave de un responsable o si es necesario pausarlo.
 
 	% -----------------------------------------------------------------------------
 	% 9. CONCLUSIONES (Conjunto)
 	% -----------------------------------------------------------------------------
 	\section{Conclusiones}
-	% TODO (Conjunto)
+
+	El trabajo ha permitido evolucionar el prototipo de la Práctica~2 hacia una aplicación completa y realista para gestionar cuarentenas de equipos en un SOC con evidencias verificables en IPFS. Partiendo de un contrato básico que solo registraba solicitudes sobre números de activo, se ha construido un sistema con inventario real de equipos, criticidad con fianza variable, levantamiento anticipado tras remediación, historial completo por activo y una aplicación web con vistas diferenciadas según el rol conectado.
+
+	La arquitectura híbrida entre Ethereum (Sepolia) e IPFS demuestra que es viable separar el plano de consenso y auditoría (ligero, inmutable y verificable) del almacenamiento de ficheros voluminosos, manteniendo la integridad mediante el CID y el resumen SHA-256 comprobable directamente desde el navegador. Asimismo, la revisión conjunta del contrato permitió detectar y corregir antes del despliegue definitivo varios problemas reales de lógica de negocio y separación de deberes —como impedir que el propietario se nombre responsable o que un aprobador solicite y apruebe su propio levantamiento— que las herramientas automáticas de análisis estático no detectan por sí solas.
 
 	% -----------------------------------------------------------------------------
 	% 10. LINEAS FUTURAS (Conjunto)
 	% -----------------------------------------------------------------------------
 	\section{Líneas futuras}
-	% TODO (Conjunto)
+
+	A partir de las limitaciones técnicas y legales identificadas durante el desarrollo, se plantean las siguientes mejoras para un entorno de producción:
+
+	\begin{itemize}[leftmargin=*]
+		\item \textbf{Privacidad y cifrado de evidencias:} cifrar los ficheros en cliente antes de subirlos a IPFS (por ejemplo con cifrado simétrico AES-GCM cuya clave se comparta solo con los responsables autorizados) o desplegar una red IPFS privada del SOC.
+		\item \textbf{Disponibilidad mediante \emph{pinning} distribuido:} replicar el fijado de ficheros en varios nodos (uno en el SOC y otro en el área de sistemas o un servicio dedicado) para no depender de un único nodo local.
+		\item \textbf{Gobernanza con cartera multifirma y múltiples responsables:} sustituir la cuenta única de \cod{propietario} por una cartera multifirma (\emph{multisig}) y permitir distintos responsables según el servicio o departamento al que pertenezca cada equipo.
+		\item \textbf{Integración con herramientas EDR/SOAR:} añadir un conector automático que consulte \cod{estaEnCuarentena} o escuche los eventos \cod{CuarentenaAprobada} y \cod{CuarentenaLevantada} para aplicar y retirar el aislamiento real en red.
+		\item \textbf{Prórroga y cancelación de solicitudes:} incorporar prórrogas consensuadas si el análisis forense necesita más tiempo y permitir al analista cancelar una solicitud antes de que se emita ningún voto.
+		\item \textbf{Alternativas a las fianzas en ETH:} evaluar el uso de \emph{stablecoins} o de un sistema interno de reputación para evitar la volatilidad y las implicaciones contables de custodiar criptoactivos en entornos corporativos.
+	\end{itemize}
 
 	% -----------------------------------------------------------------------------
 	% 11. CONTRIBUCIONES DE CADA MIEMBRO DEL GRUPO (Conjunto)
 	% -----------------------------------------------------------------------------
 	\section{Contribuciones de cada miembro del grupo}
-	% TODO (Conjunto)
+
+	El desarrollo y la documentación se repartieron en dos bloques principales y un bloque de integración y validación conjunta:
+
+	\begin{itemize}[leftmargin=*]
+		\item \textbf{Gabriel Ngodji Entcheu (contrato inteligente y parte técnica):} diseño e implementación de \cod{CuarentenaEvidenciasV2.sol}, compilación, verificación estática y despliegue verificado en Sepolia, análisis de seguridad del contrato, redacción de los apartados \emph{3. Análisis}, \emph{4. Diseño} (con los cinco diagramas actualizados) y \emph{5.1 Contrato inteligente}, y bloque técnico de la presentación (contrato, arquitectura y seguridad).
+		\item \textbf{Xulio Mougán Iglesias (front-end, producto y revisión):} diseño e implementación de la aplicación web ampliada en React (panel de estado de equipos, bandeja de responsables, ficha detallada con historial y verificador SHA-256, formulario de solicitud y panel de administración), revisión de seguridad lógica del contrato, grabación y montaje del vídeo promocional, redacción de los apartados \emph{1. Introducción}, \emph{2. Estudio del estado del arte}, \emph{5.2 Aplicación web}, \emph{7. Lean canvas} y \emph{8. Aspectos legales}, y bloque de problema, producto y demostración web en la presentación.
+		\item \textbf{Trabajo conjunto:} definición del alcance y de las nuevas funcionalidades, corrección de los hallazgos de la revisión e integración final de la web con el contrato desplegado, pruebas extremo a extremo y vídeo de funcionamiento/validación (\emph{6. Pruebas}), cierre de los apartados finales (\emph{9--12}) y preparación y ensayo de las diapositivas.
+	\end{itemize}
 
 	% -----------------------------------------------------------------------------
 	% 12. REFERENCIAS (Conjunto)
 	% -----------------------------------------------------------------------------
 	\section{Referencias}
-	% Referencias de las secciones 1, 2, 7 y 8. Añadir aquí las del resto.
 	\begingroup
 	\renewcommand{\section}[2]{}
 	\begin{thebibliography}{99}
@@ -620,6 +639,9 @@ await enviar("solicitarCuarentena", [idActivo, cid, hash], { value: fianza });
 		\bibitem{coc-survey} T.~K.~Dasaklis, F.~Casino y C.~Patsakis. \emph{SoK: Blockchain Solutions for Forensics}. arXiv:2005.12640, 2020. \url{https://arxiv.org/abs/2005.12640}
 		\bibitem{edpb-blockchain} European Data Protection Board. \emph{Guidelines 02/2025 on processing of personal data through blockchain technologies}, versión 2.0, adoptada el 7 de julio de 2026. \url{https://www.edpb.europa.eu/system/files/2026-07/edpb_guidelines_202502_blockchain_v2_en.pdf}
 		\bibitem{interior-nis2} Ministerio del Interior. \emph{El Consejo de Ministros aprueba el anteproyecto de Ley de Coordinación y Gobernanza de la Ciberseguridad}, 14 de enero de 2025. \url{https://www.interior.gob.es/opencms/en/detail-pages/article/El-Consejo-de-Ministros-aprueba-el-anteproyecto-de-Ley-de-Coordinacion-y-Gobernanza-de-la-Ciberseguridad/}
+		\bibitem{mhealth-ref} T.~M.~Fernández-Caramés, I.~Froiz-Míguez, O.~Blanco-Novoa y P.~Fraga-Lamas. \emph{Enabling the Internet of Mobile Crowdsourcing Health Things: A Mobile Fog Computing, Blockchain and IoT Based Continuous Glucose Monitoring System for Diabetes Mellitus Research and Care}. Sensors 2019, 19, 3319. \url{https://doi.org/10.3390/s19153319}
+		\bibitem{solidity-docs} Solidity Documentation (\cod{^0.8.30}). \url{https://docs.soliditylang.org/}
+		\bibitem{ipfs-docs} IPFS Kubo Documentation. \url{https://docs.ipfs.tech/}
 	\end{thebibliography}
 	\endgroup
 
