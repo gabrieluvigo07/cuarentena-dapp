@@ -100,6 +100,7 @@ contract CuarentenaEvidenciasV2 {
     error SolicitudNoExiste();
     error SolicitudNoPendiente();
     error CuarentenaNoVigente();
+    error LevantamientoYaSolicitado();
     error RemediacionNoSolicitada();
     error PlazoVencido();
     error PlazoNoVencido();
@@ -151,7 +152,7 @@ contract CuarentenaEvidenciasV2 {
         _estadoReentrancia = 1;
     }
 
-    // Para pruebas/demo en Sepolia se puede desplegar p. ej. con (120, 300, 1000000000000000)
+    // Para pruebas/demo en Sepolia se despliega p. ej. con (180, 300, 1000000000000000)
     constructor(uint64 _plazoVotacion, uint64 _duracionCuarentena, uint256 _fianzaBase) {
         if (_plazoVotacion < MIN_PLAZO || _plazoVotacion > MAX_PLAZO) revert ParametrosInvalidos();
         if (_duracionCuarentena < MIN_PLAZO || _duracionCuarentena > 30 days) revert ParametrosInvalidos();
@@ -200,6 +201,7 @@ contract CuarentenaEvidenciasV2 {
     ) external soloPropietario cuandoNoPausado {
         if (nuevoSOC == address(0) || nuevoResponsableServicio == address(0)) revert DireccionCero();
         if (nuevoSOC == nuevoResponsableServicio) revert ResponsablesIguales();
+        if (nuevoSOC == propietario || nuevoResponsableServicio == propietario) revert ResponsableNoAutorizado();
         if (!analistasAutorizados[nuevoSOC] || !analistasAutorizados[nuevoResponsableServicio]) {
             revert ResponsableNoAutorizado();
         }
@@ -298,6 +300,7 @@ contract CuarentenaEvidenciasV2 {
         if (s.estado != EstadoSolicitud.Pendiente) revert SolicitudNoPendiente();
         if (block.timestamp > s.venceVotacion) revert PlazoVencido();
         if (msg.sender != s.aprobadorSOC) revert NoEresSOC();
+        if (!analistasAutorizados[msg.sender]) revert NoEresAnalista();
         if (s.votoSOC) revert VotoYaEmitido();
 
         s.votoSOC = true;
@@ -312,6 +315,7 @@ contract CuarentenaEvidenciasV2 {
         if (s.estado != EstadoSolicitud.Pendiente) revert SolicitudNoPendiente();
         if (block.timestamp > s.venceVotacion) revert PlazoVencido();
         if (msg.sender != s.responsableServicio) revert NoEresResponsableServicio();
+        if (!analistasAutorizados[msg.sender]) revert NoEresAnalista();
         if (s.votoServicio) revert VotoYaEmitido();
 
         s.votoServicio = true;
@@ -343,11 +347,11 @@ contract CuarentenaEvidenciasV2 {
             revert CuarentenaNoVigente();
         }
         if (!analistasAutorizados[msg.sender]) revert NoEresAnalista();
+        if (msg.sender == s.aprobadorSOC || msg.sender == s.responsableServicio) revert ResponsableNoSolicita();
+        if (bytes(remediacionPorSolicitud[idSolicitud]).length != 0) revert LevantamientoYaSolicitado();
         if (bytes(cidRemediacion).length == 0 || bytes(cidRemediacion).length > MAX_LEN_CID) revert CidInvalido();
 
         remediacionPorSolicitud[idSolicitud] = cidRemediacion;
-        levVotoSOC[idSolicitud] = false;
-        levVotoServicio[idSolicitud] = false;
         emit LevantamientoSolicitado(idSolicitud, idActivo, cidRemediacion);
     }
 
@@ -358,6 +362,7 @@ contract CuarentenaEvidenciasV2 {
             revert CuarentenaNoVigente();
         }
         if (bytes(remediacionPorSolicitud[idSolicitud]).length == 0) revert RemediacionNoSolicitada();
+        if (!analistasAutorizados[msg.sender]) revert NoEresAnalista();
 
         if (msg.sender == s.aprobadorSOC) {
             if (levVotoSOC[idSolicitud]) revert VotoYaEmitido();

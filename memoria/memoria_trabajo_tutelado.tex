@@ -371,7 +371,7 @@
 	El contrato se implementó en \cod{contrato/CuarentenaEvidenciasV2.sol} (Solidity \cod{^0.8.30}, autocontenido sin dependencias externas para poder compilarlo directamente en Remix IDE). Se compiló con Solidity \cod{0.8.34} y el optimizador activado (\cod{runs=200}), y se desplegó en la red de pruebas \textbf{Sepolia} en la dirección:
 
 	\begin{center}
-		\cod{0x1A392487fF52146E5eeb19B0051a5F57123A8ff7}
+		\cod{0x77E8d6DeD482104A4cC42Eb1A8e43A5134303233}
 	\end{center}
 
 	Para que las pruebas y los vídeos de demostración en Sepolia fueran ágiles se desplegó con \cod{PLAZO_VOTACION = 180} segundos (3 minutos), \cod{DURACION_CUARENTENA = 300} segundos (5 minutos) y \cod{FIANZA_BASE = 0,001 ETH} (\cod{1000000000000000} wei). El ABI y la dirección se guardaron en \cod{dapp_ipfs/src/contracts/src/} para conectar la aplicación web.
@@ -382,8 +382,8 @@
 		\item \textbf{Parámetros \cod{immutable} en el constructor:} \cod{PLAZO_VOTACION}, \cod{DURACION_CUARENTENA} y \cod{FIANZA_BASE} se validan dentro de cotas mínimas y máximas al desplegar y no ocupan slots de almacenamiento al ser \cod{immutable}.
 		\item \textbf{Inventario y fianza según criticidad:} \cod{registrarActivo} y \cod{desactivarActivo} gestionan los equipos; \cod{fianzaPorActivo} devuelve \cod{FIANZA_BASE * 2} si la criticidad es \cod{Alta}, y \cod{fianzaPorSolicitud} guarda el importe exacto depositado para devolver o penalizar siempre la misma cantidad.
 		\item \textbf{Consultas para el panel e historial:} \cod{estadoEquipo(idActivo)} devuelve en una sola llamada los datos del activo, su solicitud actual y si está en cuarentena, y \cod{obtenerHistorialActivo(idActivo)} devuelve todas sus solicitudes pasadas.
-		\item \textbf{Levantamiento anticipado:} \cod{solicitarLevantamiento(idActivo, cidRemediacion)} registra el informe de limpieza y reinicia los votos de levantamiento; cuando SOC y servicio confirman con \cod{aprobarLevantamiento}, la solicitud pasa a \cod{Levantada} y \cod{finCuarentena} se iguala a \cod{block.timestamp}.
-		\item \textbf{Controles administrativos:} \cod{revocarAnalista} permite retirar permisos a cuentas comprometidas (impidiendo revocar a un responsable activo sin sustituirlo antes) y \cod{pausar}/\cod{reanudar} detienen nuevas operaciones en caso de incidencia.
+		\item \textbf{Levantamiento anticipado:} \cod{solicitarLevantamiento(idActivo, cidRemediacion)} registra un único informe de limpieza (impidiendo que un responsable se lo apruebe a sí mismo o que se sobrescriba reiniciando votos); cuando SOC y servicio confirman con \cod{aprobarLevantamiento}, la solicitud pasa a \cod{Levantada} y \cod{finCuarentena} se iguala a \cod{block.timestamp}.
+		\item \textbf{Controles administrativos y caducidad:} \cod{revocarAnalista} permite retirar permisos a cuentas comprometidas (impidiendo revocar a un responsable activo sin sustituirlo antes y bloqueando su voto en solicitudes abiertas si se revoca tras sustituirlo) y \cod{pausar}/\cod{reanudar} detienen nuevas operaciones en caso de incidencia. Como en Ethereum no existen tareas automáticas por reloj, una solicitud vencida sigue constando como \cod{Pendiente} hasta que alguien llama a \cod{caducarSolicitud} o registra una nueva solicitud sobre ese activo; el panel web lo muestra como «votación vencida» comparando \cod{venceVotacion} con la hora actual.
 	\end{itemize}
 
 \begin{lstlisting}[float=htbp]
@@ -420,7 +420,8 @@ function solicitarCuarentena(
 			Reentrada al retirar ETH & En \cod{retirar()} primero se pone \cod{saldoRetirable[msg.sender] = 0} antes de enviar el ETH, se añade el bloqueo \cod{noReentrante} y cada usuario retira su saldo por separado. \\
 			Bloqueo al devolver fianzas & Ninguna votación ni caducidad envía ETH directamente; solo se suma a \cod{saldoRetirable} para que un receptor defectuoso no bloquee el cierre. \\
 			Fondos atrapados en pausa & \cod{retirar()} y \cod{caducarSolicitud()} no llevan \cod{cuandoNoPausado}, así que nadie pierde acceso a su fianza si se pausa el contrato. \\
-			Permisos y conflicto de intereses & Los responsables deben ser cuentas distintas (\cod{ResponsablesIguales}) y no pueden solicitar cuarentenas (\cod{ResponsableNoSolicita}); se pueden revocar analistas sin dejar responsables huérfanos (\cod{ResponsableNoRevocable}) y cada \cod{Solicitud} conserva a sus dos aprobadores originales. \\
+			Permisos y conflicto de intereses & El propietario no puede nombrarse responsable (evita que rechace solicitudes para quedarse fianzas), los responsables deben ser cuentas distintas (\cod{ResponsablesIguales}) y no pueden solicitar cuarentenas ni levantamientos (\cod{ResponsableNoSolicita}); si se sustituye y revoca a un responsable comprometido, pierde también la capacidad de votar en solicitudes abiertas. \\
+			Bloqueo de levantamientos & Una cuarentena solo admite un informe de levantamiento (\cod{LevantamientoYaSolicitado}), evitando que alguien reinicie los votos indefinidamente. \\
 			Textos largos y bucles & Límite de tamaño en textos (\cod{MAX_LEN_TEXTO = 64}, \cod{MAX_LEN_CID = 128}) y sin bucles en las funciones de escritura. \\
 			Desbordamientos numéricos & Comprobación automática de Solidity \cod{^0.8.30} y límites validados en el constructor. \\
 			Dependencia de \cod{block.timestamp} & Plazos de minutos u horas, muy por encima del margen de pocos segundos entre bloques en Sepolia. \\

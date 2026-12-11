@@ -95,6 +95,11 @@
 	},
 	{
 		"inputs": [],
+		"name": "LevantamientoYaSolicitado",
+		"type": "error"
+	},
+	{
+		"inputs": [],
 		"name": "NoEresAnalista",
 		"type": "error"
 	},

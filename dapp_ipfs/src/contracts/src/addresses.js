@@ -4,7 +4,7 @@ const addresses = {
   // Ejercicio 2: contrato CuarentenaEvidencias (Sepolia)
   cuarentena: "0x5cAE08FA1754f0b8d5E07184D6d1c90983A090a6",
   // Trabajo tutelado: contrato CuarentenaEvidenciasV2 (Sepolia)
-  cuarentenaV2: "0x1A392487fF52146E5eeb19B0051a5F57123A8ff7",
+  cuarentenaV2: "0x77E8d6DeD482104A4cC42Eb1A8e43A5134303233",
 };
 
 export default addresses;
