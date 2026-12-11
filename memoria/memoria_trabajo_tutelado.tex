@@ -339,7 +339,7 @@
 
 	\begin{itemize}[leftmargin=*]
 		\item \textbf{Navegador (DApp en React + MetaMask):} calcula el SHA-256 del fichero en local, simula las transacciones con \cod{callStatic} antes de pedir firma y envía las operaciones a Sepolia a través de MetaMask.
-		\item \textbf{Nodo IPFS (Kubo en Docker):} almacena y fija (\emph{pin}) las evidencias y los informes de remediación. La aplicación sube ficheros por la API (\cod{127.0.0.1:5001}, con CORS habilitado para \cod{http://localhost:3000}) y los descarga por el gateway (\cod{127.0.0.1:8080/ipfs/<CID>}).
+		\item \textbf{Nodo IPFS (Kubo en Docker)~\cite{ipfs-docs}:} almacena y fija (\emph{pin}) las evidencias y los informes de remediación. La aplicación sube ficheros por la API (\cod{127.0.0.1:5001}, con CORS habilitado para \cod{http://localhost:3000}) y los descarga por el gateway (\cod{127.0.0.1:8080/ipfs/<CID>}).
 		\item \textbf{Blockchain (Ethereum Sepolia):} el contrato \cod{CuarentenaEvidenciasV2} guarda el inventario de equipos, las solicitudes, los votos, las fianzas y el CID junto al hash SHA-256 de cada evidencia.
 	\end{itemize}
 
@@ -364,11 +364,12 @@
 	% -----------------------------------------------------------------------------
 	% 5. IMPLEMENTACION (Gabriel contrato + Xulio front-end)
 	% -----------------------------------------------------------------------------
+	\newpage
 	\section{Implementación}
 
 	\subsection{Contrato inteligente}
 
-	El contrato se implementó en \cod{contrato/CuarentenaEvidenciasV2.sol} (Solidity \cod{^0.8.30}, autocontenido sin dependencias externas para poder compilarlo directamente en Remix IDE). Se compiló con Solidity \cod{0.8.34} y el optimizador activado (\cod{runs=200}), y se desplegó en la red de pruebas \textbf{Sepolia} en la dirección:
+	El contrato se implementó en \cod{contrato/CuarentenaEvidenciasV2.sol} (Solidity \cod{^0.8.30}~\cite{solidity-docs}, autocontenido sin dependencias externas para poder compilarlo directamente en Remix IDE). Se compiló con Solidity \cod{0.8.34} y el optimizador activado (\cod{runs=200}), y se desplegó en la red de pruebas \textbf{Sepolia} en la dirección:
 
 	\begin{center}
 		\cod{0x77E8d6DeD482104A4cC42Eb1A8e43A5134303233}
@@ -714,6 +715,8 @@ await enviar("solicitarCuarentena", [idActivo, cid, hash], { value: fianza });
 		\item \textbf{Xulio Mougán Iglesias (front-end, producto y revisión):} diseño e implementación de la aplicación web ampliada en React (panel de estado de equipos, bandeja de responsables, ficha detallada con historial y verificador SHA-256, formulario de solicitud y panel de administración), revisión de seguridad lógica del contrato, grabación y montaje del vídeo promocional, redacción de los apartados \emph{1. Introducción}, \emph{2. Estudio del estado del arte}, \emph{5.2 Aplicación web}, \emph{7. Lean canvas} y \emph{8. Aspectos legales}, y bloque de problema, producto y demostración web en la presentación.
 		\item \textbf{Trabajo conjunto:} definición del alcance y de las nuevas funcionalidades, corrección de los hallazgos de la revisión e integración final de la web con el contrato desplegado, pruebas extremo a extremo y vídeo de funcionamiento/validación (\emph{6. Pruebas}), cierre de los apartados finales (\emph{9--12}) y preparación y ensayo de las diapositivas.
 	\end{itemize}
+
+	Durante el trabajo se utilizó Claude como herramienta de apoyo.
 
 	% -----------------------------------------------------------------------------
 	% 12. REFERENCIAS (Conjunto)
